@@ -164,3 +164,4 @@ Testes: d/i/il/al, 0 erros, regressão drive/mech/serp/ponte/linecheck + teste n
 - t476 passo 11 (12:18): t432 local FAIL sob load ~19: kb 2506 (ok), heap 84 MB (ok), 0 erros; 1º quadro 11,4 s e pronto 33,9 s acima do orçamento (7 s / 22 s), fps 0,4. Mesmo sintoma de carga (baseline t470: 4,8 s / 16,0 s). t476 i PASS. Merge ff em main e push.
 - t476 passo 12 (12:19): Pages do push 407f3f2 falhou ('Deployment failed, try again later'); rerun --failed criou 2 artifacts github-pages e recusou. Novo push só de notas para rodar o workflow limpo.
 - t476 passo 13 (12:20): Neon Pages no ar (5cd15c6). A seguir t476 i live.
+- t476 passo 14 (12:22): t476 i live ALL PASS. A seguir redeploy do site MIAMI DRIVE (contadores intactos) + sitecheck i.
