@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { rng, C } from './util.js';
 import { BEACH, WATER_Y, groundY, addBox, HOOKS, inKeep } from './world.js';
-import { partGeos, poseFor } from './people.js';
+import { partGeos, poseFor, bodyMat, styleOf } from './people.js';
 
 const THEME = { dayStart: 6, dayEnd: 23, swim: [0xff2bd6, 0x29f0ff, 0xb45cff, 0x39ff6a, 0xffe14d, 0xff3f6d, 0x111111, 0xffffff, 0x2d6bff, 0xff8a00], boards: [0x29f0ff, 0xff2bd6, 0xb45cff, 0x39ff6a, 0xffe14d, 0xffffff], net: 0xd8f6ff, cart: [0x1a1d2b, 0x29f0ff, 0xff2bd6], kites: [0xff2d55, 0xffd23f, 0x29f0ff, 0x7d6cf0, 0x46c08c] };
 // rotinas por hora (t386): cada tipo de frequentador tem sua janela do dia, com uma folga individual — no Neon a orla vive até tarde da noite
@@ -45,7 +45,7 @@ export class BeachLife {
     for (let i = 0; i < N([4, 7, 10]); i++) add({ kind: 'jog', x: SHORE - 1.5 - r() * 2.5, z: -600 + r() * 1200, dir: r() < 0.5 ? 1 : -1, v: 2.6 + r() * 1.2, h: 0, day: false });
     // surfistas e nadadores
     for (let i = 0; i < N([4, 7, 10]); i++) add({ kind: 'surf', x: 400 + r() * 30, z: -560 + r() * 1120, st: r() < 0.5 ? 'wait' : 'paddle', tt: 2 + r() * 6, h: 0, day: true, board: Math.floor(r() * THEME.boards.length) });
-    for (let i = 0; i < N([6, 10, 14]); i++) add({ kind: 'swim', x: SHORE + 3 + r() * 9, z: -580 + r() * 1160, h: r() * 6, day: true });
+    for (let i = 0; i < N([6, 10, 14]); i++) add({ kind: 'swim', x: SHORE + 4.6 + r() * 8, z: -580 + r() * 1160, h: r() * 6, day: true });
     // carrinhos de picolé com vendedor (na calçada da orla)
     this.carts = [[336, -205], [336, 65], [336, 335]].filter(([x, z]) => !huts(z));
     for (const [x, z] of this.carts) add({ kind: 'vendor', x: x + 1.3, z, h: -Math.PI / 2, day: true, late: true });
@@ -55,7 +55,7 @@ export class BeachLife {
   }
   build(scene) {
     const n = this.figs.length, P = partGeos(); const r = this.r;
-    const mat = new THREE.MeshStandardMaterial({ roughness: 0.7 });
+    const mat = bodyMat(0.7); // t477: rosto/sombreado por cor de vértice
     const mk = (g, c, m = mat) => { const im = new THREE.InstancedMesh(g, m, c); im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(im); return im; };
     this.torso = mk(P.torso, n); this.head = mk(P.head, n); this.hair = mk(P.hair, n); this.legs = mk(P.leg, n * 2); this.arms = mk(P.arm, n * 2);
     for (const f of this.figs) {
@@ -158,7 +158,7 @@ export class BeachLife {
         _e.set(0, f.h, f.st === 'ride' ? Math.sin(this.t * 2 + f.i) * 0.08 : 0, 'YXZ'); _q.setFromEuler(_e); _p.set(f.x, by, f.z); _s.setScalar(1); this.boards.setMatrixAt(f.bi, _m.compose(_p, _q, _s));
         if (f.st === 'paddle') { mode = 'lie'; y = by + 0.04; amt = 0; } else if (f.st === 'wait') { mode = 'sit'; y = by - 0.35; } else { mode = 'surfride'; y = by + 0.04; }
       }
-      const pose = mode === 'surfride' ? { legL: -0.35, legR: 0.35, armL: -1.4, armR: 1.0, lean: 0.25, yOff: -0.08, lie: 0 } : poseFor(mode, f.ph, amt, ex);
+      const pose = mode === 'surfride' ? { legL: -0.35, legR: 0.35, armL: -1.4, armR: 1.0, lean: 0.25, yOff: -0.08, lie: 0 } : poseFor(mode, f.ph, amt, ex, styleOf(f.i));
       if (f.kind === 'lie' || (f.kind === 'surf' && f.st === 'paddle')) { const s = f.kind === 'surf' ? Math.sin(f.ph * 2) : 0; pose.armL = -2.6 + s * 0.6; pose.armR = -2.6 - s * 0.6; if (f.kind === 'lie') { pose.armL = 0.25; pose.armR = -0.25; } }
       if (f.kind === 'kiter') { pose.armR = -2.3; pose.armL = -2.0; }
       _e.set(pose.lie ? -Math.PI / 2 : pose.lean + lean, f.h + (f.kind === 'surf' && f.st === 'ride' ? Math.PI / 2 : 0), 0, 'YXZ'); _q.setFromEuler(_e);
