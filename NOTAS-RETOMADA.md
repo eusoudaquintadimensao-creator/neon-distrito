@@ -165,3 +165,4 @@ Testes: d/i/il/al, 0 erros, regressão drive/mech/serp/ponte/linecheck + teste n
 - t476 passo 12 (12:19): Pages do push 407f3f2 falhou ('Deployment failed, try again later'); rerun --failed criou 2 artifacts github-pages e recusou. Novo push só de notas para rodar o workflow limpo.
 - t476 passo 13 (12:20): Neon Pages no ar (5cd15c6). A seguir t476 i live.
 - t476 passo 14 (12:22): t476 i live ALL PASS. A seguir redeploy do site MIAMI DRIVE (contadores intactos) + sitecheck i.
+- t476 passo 15 (12:26): t476 i live ALL PASS. Redeploy do site NÃO feito: MCP user-Cloudflare está em outra conta (não a de miami-drive-solara-2088 / conhecimento-solar). Produção do site continua 200, contadores intactos. Precisa reconectar o conector na conta certa e repetir o deploy + sitecheck i.
