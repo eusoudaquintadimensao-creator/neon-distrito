@@ -17,7 +17,7 @@ const [,, W = 1280, H = 720, out = 'd', shots = ''] = process.argv; const sleep 
   ck('existe a Solara 3D e o modelo NÃO foi baixado antes do jogo ficar pronto', pre.has && !reqs.includes('solara.mo.glb') && (pre.info.state === 'idle' || pre.info.state === 'loading'), { pre, reqs });
   await page.evaluate(() => { MBD.home().data.intro = true; }); await page.click('#play'); await sleep(1500);
   const ev = (f, ...a) => page.evaluate(f, ...a);
-  await page.waitForFunction('__G.sol3d && (__G.sol3d.state === "ready" || __G.sol3d.state === "failed")', { timeout: 180000, polling: 500 }).catch(() => {});
+  await page.waitForFunction('__G.sol3d && (__G.sol3d.state === "ready" || __G.sol3d.state === "failed")', { timeout: 180000, polling: 500 }).catch(e => console.log('WAITERR', String(e).slice(0, 160)));
   const near = await ev(() => { const G = __G, s = G.sol3d; const i = s.info(); MBD.teleport(i.x, i.z - 9, 0); MBD.sim(20, 1 / 30); return { i: s.info() }; });
   ck('modelo carregou (GLB meshopt) com ~10 mil triângulos e esqueleto humanoide', near.i.state === 'ready' && near.i.tris > 8000 && near.i.tris < 14000 && near.i.bones >= 50, near.i);
   ck('perto (9 m): mostra o modelo 3D, esconde o impostor', near.i.full && !near.i.sprite, near.i);
