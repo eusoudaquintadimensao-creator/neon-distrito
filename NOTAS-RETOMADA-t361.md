@@ -1,0 +1,1 @@
+- 23:35 Neon t480 i/il PASS; t432 kb 2530 OK, ready 23.0 s/fps 1.1 sob carga 19 (load-induced; Solara passou 19 s com carga menor)

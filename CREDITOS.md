@@ -52,3 +52,12 @@ nome ou visual de personagens de terceiros.
 - Neon Distrito é um jogo original. Nenhum nome, personagem, logo, música, marca ou recurso visual de *Cyberpunk 2077*,
   da CD Projekt RED, ou de qualquer outro jogo comercial foi usado. A rádio é gerada ao vivo com WebAudio (obra original).
   As chaves de progresso e o cache do aplicativo não coincidem com as do Solara Bay.
+## Solara em 3D (anfitriã perto do início) — t480
+- Corpo base, esqueleto (nomes estilo Mixamo, 52 ossos), cabelo `long01`, olhos, sobrancelhas, cílios e as malhas de roupa usadas como molde
+  (`toigo_fisherman_sweater`, `toigo_wool_pants`, `shoes05`) e a textura de pele de partida (`callharvey3d_midtoned_female`):
+  **MakeHuman / MPFB** — pacotes de assets **CC0 1.0** (https://static.makehumancommunity.org/assets/assetpacks/index.html).
+  O MPFB (GPL) foi só a ferramenta; o resultado não contém código dele.
+- Modificações nossas: rosto ajustado, ondas e pontas caramelo no cabelo, blusa de cetim mostarda com gola, carcela, botões e punhos,
+  calça creme afunilada com passadores, tênis branco liso (sem marca), colar com pingente de sol, texturas todas repintadas por código.
+  Rosto pintado a partir de uma imagem de referência original gerada para este projeto (personagem fictícia, não é pessoa real).
+- Arquivos: `assets/solara3d/solara.mo.glb` (~240 KB) e `assets/solara3d/solara-impostor.webp` (foto do próprio modelo). Movimentos procedurais em `src/solara3d.js`.
