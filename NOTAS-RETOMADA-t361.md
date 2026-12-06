@@ -1,2 +1,3 @@
 - 23:35 Neon t480 i/il PASS; t432 kb 2530 OK, ready 23.0 s/fps 1.1 sob carga 19 (load-induced; Solara passou 19 s com carga menor)
 - 23:52 live Neon t480 i ALL PASS (3ª tentativa; carga 20 fez a espera do modelo passar de 180 s nas anteriores)
+- 00:01 site miami-drive-solara-2088 publicado (por_token.py, Solara 503738f / Neon 3c821c2); sitecheck d+i PASS (200, canvas+MBD, 0 erros). ADMIN_TOKEN, CONTADOR, cron 0 3 * * * mantidos.
