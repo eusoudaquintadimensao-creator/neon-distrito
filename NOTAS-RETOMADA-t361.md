@@ -2,3 +2,4 @@
 - 23:52 live Neon t480 i ALL PASS (3ª tentativa; carga 20 fez a espera do modelo passar de 180 s nas anteriores)
 - 00:01 site miami-drive-solara-2088 publicado (por_token.py, Solara 503738f / Neon 3c821c2); sitecheck d+i PASS (200, canvas+MBD, 0 erros). ADMIN_TOKEN, CONTADOR, cron 0 3 * * * mantidos.
 - 01:27 Neon t483 i e d ALL PASS (porta 8784, KEYP=nd). Rodando sweep curto Neon.
+- 01:51 Neon: t476 i PASS, t413 i PASS, t480 i FAIL (modelo ficou 'idle' sob carga ~27; re-rodar isolado depois de t426/t439). Live Solara t483 i ALL PASS registrado (c49c97d).
