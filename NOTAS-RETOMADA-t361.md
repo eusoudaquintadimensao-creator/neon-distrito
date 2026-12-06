@@ -8,3 +8,4 @@
 - 02:25 AVISO: meu pkill de chrome do puppeteer (-u box) pode ter matado testes de outros bots no mesmo instante; reportar. Só t483 i Neon rodando agora.
 - 02:40 Passo 1: Neon t483 i ALL PASS isolado (N-t483-i-final.txt). Merge ff em Neon main + push.
 - 02:41 Neon main = 02727fd PUSH ok; Pages serve src/t483.js (200). Live t483 i a seguir.
+- 02:48 live Neon t483 i ALL PASS (pages). Passo 2: site deploy.
