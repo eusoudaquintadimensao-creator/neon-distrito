@@ -52,7 +52,8 @@ import { MegaGarage } from './megagarage.js';
 import { Boutique } from './boutique.js';
 import { Estab } from './estab.js';
 import { Offroad } from './offroad.js'; // t476: jipes e picapes elevadas na praia
-import { Solara3D } from './solara3d.js'; // t480: Solara em 3D, anfitriã perto do início
+import { Solara3D } from './solara3d.js';
+import { Novidades } from './t483.js'; // t483: rampas de vidro, tunados da praia, jet skis, metrô, aviões // t480: Solara em 3D, anfitriã perto do início
 import { PaintShop } from './paintshop.js';
 import { OsmGps } from './gpsosm.js';
 import { BeachLife } from './beachlife.js';
@@ -227,7 +228,7 @@ async function boot() {
   G.garage = new Garage(G);
   G.talk = new Talk(G); G.powers = new Powers(G); mark('rivals/missions/garage/talk');
   G.fx = new DriftFX(scene, Q, renderer); G.drift = new DriftScore(G); G.race = new Race(G, G.track); mark('fx/race');
-  G.jet = new Jetpack(G); G.voice = new Voices(G); G.street = new Street(G); G.serp = new Plasma(G); G.ponte = new SeaBridge(G); mark('jet/voice/street/serp/ponte'); G.ponte.fun = new BridgeFun(G, G.ponte); G.ilhas = new Islands(G, G.ponte); mark('bridgefun/ilhas'); G.boatRace = new BoatRace(G); G.mar = new SeaRaces(G); G.jetRace = new JetRace(G); mark('boatRace/mar'); G.ads = new Outdoor(G, scene, Q); mark('ads'); G.gauchos = new Gauchos(G); G.mega = new MegaGarage(G); G.boutique = new Boutique(G); G.estabs = new Estab(G); G.offroad = new Offroad(G); G.sol3d = new Solara3D(G, scene, Q); G.paint = new PaintShop(G); mark('gauchos/mega/boutique/paint'); G.beach = new BeachLife(G, scene, Q); G.bail = new Bailout(G, scene); G.orla = new Orla(G, scene, Q); mark('beach/bail/orla'); G.gps = new OsmGps(G, { theme: 'night', inspired: { 'Orla de Vidro': 'South Beach', 'Canal Lúmen': 'Miami Beach', 'Ponta Violeta': 'South Beach', 'Baía de Plasma': 'Venetian Islands', 'Núcleo Central': 'Downtown Miami', 'Setor': 'Little Havana', 'Autódromo Íon': 'Hialeah', 'Circuito Plasma': 'Coconut Grove' } }); G.ui.refreshMap(); G.drive = DriveUI.setup(G); mark('gps/map/drive');
+  G.jet = new Jetpack(G); G.voice = new Voices(G); G.street = new Street(G); G.serp = new Plasma(G); G.ponte = new SeaBridge(G); mark('jet/voice/street/serp/ponte'); G.ponte.fun = new BridgeFun(G, G.ponte); G.ilhas = new Islands(G, G.ponte); mark('bridgefun/ilhas'); G.boatRace = new BoatRace(G); G.mar = new SeaRaces(G); G.jetRace = new JetRace(G); mark('boatRace/mar'); G.ads = new Outdoor(G, scene, Q); mark('ads'); G.gauchos = new Gauchos(G); G.mega = new MegaGarage(G); G.boutique = new Boutique(G); G.estabs = new Estab(G); G.offroad = new Offroad(G); G.nov = new Novidades(G); G.sol3d = new Solara3D(G, scene, Q); G.paint = new PaintShop(G); mark('gauchos/mega/boutique/paint'); G.beach = new BeachLife(G, scene, Q); G.bail = new Bailout(G, scene); G.orla = new Orla(G, scene, Q); mark('beach/bail/orla'); G.gps = new OsmGps(G, { theme: 'night', inspired: { 'Orla de Vidro': 'South Beach', 'Canal Lúmen': 'Miami Beach', 'Ponta Violeta': 'South Beach', 'Baía de Plasma': 'Venetian Islands', 'Núcleo Central': 'Downtown Miami', 'Setor': 'Little Havana', 'Autódromo Íon': 'Hialeah', 'Circuito Plasma': 'Coconut Grove' } }); G.ui.refreshMap(); G.drive = DriveUI.setup(G); mark('gps/map/drive');
   G.rec = new Recorder(G, canvas, { touch, onState: (on) => { G.recording = on; setPR(on ? Math.max(pr, 0.9) : pr); } });
   G.makeNPCModel = () => Hero.random(scene, Q);
   G.feed = [['@nexo.oficial', 'Bem-vindo(a) a Neon Distrito! Explore, trabalhe e poste as melhores vistas 🌴', 'agora'], ...[
@@ -575,7 +576,7 @@ function onActTap(n) {
   // a pé: se há carro para entrar (o chamado, chegando ou parado perto, ou outro ao lado) entra; senão chama
   if (G.orla && G.orla.act()) return; // academia, eventos e pedidos da orla
   if (G.mega && G.mega.act()) return; // perto de um carro à venda na Mega Garagem = comprar
-  if (G.boutique && G.boutique.act()) return; if (G.estabs && G.estabs.act()) return; if (G.sol3d && G.sol3d.act()) return; /* t476: entrar/pedir nos estabelecimentos da orla */ // dentro das lojas da orla = catálogo
+  if (G.boutique && G.boutique.act()) return; if (G.estabs && G.estabs.act()) return; if (G.sol3d && G.sol3d.act()) return; if (G.nov && G.nov.act()) return; /* t476: entrar/pedir nos estabelecimentos da orla */ // dentro das lojas da orla = catálogo
   if (nearestVehicle()) { enterNearest(); return; } // t398: sempre o mais perto (o chamado não passa na frente)
   const C = G.carCall; // chamado chegando e nada ao alcance: termina a chegada e entra só se ele parar ao alcance
   if (C && C.v && !C.v.driver) { finishCarCall(G); const v = nearestVehicle(); if (v) enterVehicle(v); else G.ui.toast(`🚘 ${C.v.sigName || C.v.spec.name} parou ali · chegue perto da porta para entrar`, 2200); return; }
@@ -619,7 +620,7 @@ function action() {
   if (p.vehicle) return exitVehicle();
   if (G.orla && G.orla.act()) return; // E na orla: treinar, gorjeta, roda, pedidos
   if (G.mega && G.mega.act()) return; // E perto de um carro da Mega Garagem = comprar
-  if (G.boutique && G.boutique.act()) return; if (G.estabs && G.estabs.act()) return; if (G.sol3d && G.sol3d.act()) return; /* t476: entrar/pedir nos estabelecimentos da orla */
+  if (G.boutique && G.boutique.act()) return; if (G.estabs && G.estabs.act()) return; if (G.sol3d && G.sol3d.act()) return; if (G.nov && G.nov.act()) return; /* t476: entrar/pedir nos estabelecimentos da orla */
   if (G.talk.cur) { G.talk.next(); return; }
   if (G.home.near()) { G.home.open(); return; }
   const v = nearestVehicle(); const npc = G.talk.cool > 0 ? null : G.talk.nearest();
@@ -674,6 +675,7 @@ function updatePlayer(dt) {
   if (keys.has('KeyD') || keys.has('ArrowRight')) mx += 1; if (keys.has('KeyA') || keys.has('ArrowLeft')) mx -= 1;
   let mag = Math.min(1, Math.hypot(mx, my)); let fromStick = false;
   if (input.stick) { mx = input.stick[0]; my = input.stick[1]; mag = Math.min(1, Math.hypot(mx, my)); fromStick = true; }
+  if (G.nov && G.nov.drive(dt, mx, my, input)) return; // t483: andando dentro do metrô
   if (G.bail && G.bail.mode) { if (v) G.bail.cancel(); else if (G.bail.drive(dt, mx, my, input)) { DriveUI.setDriving(false); G.engine = null; G.skid = 0; return; } }
   if (v) {
     const mobileDrive = touch && !v.spec.air;
@@ -723,7 +725,7 @@ function updatePlayer(dt) {
     if (G.breaks) G.breaks.check(v, dt); // t418/t419: postes, sinaleiras, guarda-sóis e passarelas de madeira quebram
     while (v._acc >= F && n < 3) { impact = Math.max(impact, v.drive(F, { x: steer, y: thr, hb, nitro, nitroTap: nTap && n === 0, hardBrake, limit, kick: kick && n === 0, neutral: !!input.neutral }, others, G.t)); v._acc -= F; n++; }
     if (n >= 3) v._acc = 0;
-    if (v.boosting && !G._wasBoost) { G.audio.nitro(); } G._wasBoost = v.boosting; { const n2 = !!(v.boosting && v.n2); if (n2 && !G._wasN2) { G.audio.nitro(); G.ui.big && G.ui.big('NITRO 2!'); G.shake && G.shake(0.15); } G._wasN2 = n2; }
+    if (v.boosting && !G._wasBoost) { G.audio.nitro(); } G._wasBoost = v.boosting; { const nl = v.boosting && v.n2 ? (v.nL || 2) : 0; if (nl > (G._wasN2 || 0)) { G.audio.nitro(); G.ui.big && G.ui.big('NITRO ' + nl + '!'); G.shake && G.shake(0.1 + nl * 0.03); } G._wasN2 = nl; } /* t483: níveis 2-4 */
     if (impact > 2.5) { G.audio.thud(impact); G.shake(Math.min(0.7, impact * 0.05)); }
     p.x = v.x; p.z = v.z; p.y = v.y; p.h = v.h;
     hero.pose(v.spec.boat ? 'idle' : 'drive', 0, dt);
@@ -801,6 +803,7 @@ const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 G.snapCam = () => { camInit = false; if (G.player.vehicle) G.camYaw = G.player.vehicle.h; };
 function updateCamera(dt, snap) {
   if (G.boutique && G.boutique.cam(camera, dt)) return; // espelho das lojas da orla
+  if (G.nov && G.nov.cam(camera, dt)) return; // t483: câmera dentro do metrô
   if (G.paint && G.paint.cam(camera, dt)) return; // t418: cabine de pintura
   const p = G.player, v = p.vehicle; lookT -= dt;
   const mult = [1, 1.45, 0.7][G.camMode];
@@ -853,7 +856,7 @@ function updatePrompts() {
   if (hasN) { // nitro de cinco camadas
     if (!G._nsegs) G._nsegs = [...nw.querySelectorAll('.nSegs i')]; const n5 = v.nitro * NITRO_STAGES, st = v.boosting ? v.nStage || 1 : 0;
     G._nsegs.forEach((el, i) => { const f = clamp(n5 - i, 0, 1); const b = el.firstChild; const t = `scaleX(${f.toFixed(2)})`; if (b._t !== t) { b.style.transform = t; b._t = t; } const hot = st > i; if (el._h !== hot) { el.classList.toggle('hot', hot); el._h = hot; } });
-    const lb = st ? (v.n2 ? `NITRO 2 🔥×${st}` : `NITRO ×${st}`) : touch ? 'NITRO 🔥' : 'NITRO · Shift'; if (G._nl !== lb) { $('nitroL').textContent = lb; G._nl = lb; } nw.classList.toggle('on', v.boosting); }
+    const lb = st ? (v.n2 ? `NITRO ${v.nL || 2} ${(v.nL || 2) > 3 ? '💜' : (v.nL || 2) > 2 ? '💙' : '🔥'}×${st}` : `NITRO ×${st}`) : touch ? 'NITRO 🔥' : 'NITRO · Shift'; if (G._nl !== lb) { $('nitroL').textContent = lb; G._nl = lb; } nw.classList.toggle('on', v.boosting); }
   { // drift longo: janela de extensão (barra) + tempo + pêndulos encadeados
     const dw = $('driftW'); const dOn = !!(v && v.swD && v.drifting); if (dw.hidden === dOn) dw.hidden = !dOn;
     if (dOn) { const f = clamp(v.dExt / DRIFT_MAX, 0, 1); const b = $('driftB'); const t = `scaleX(${f.toFixed(2)})`; if (b._t !== t) { b.style.transform = t; b._t = t; }
@@ -968,7 +971,7 @@ function step(dt) {
   if (honk) G.audio.far_horn(clamp(1 - Math.hypot(honk.x - G.player.x, honk.z - G.player.z) / 60, 0.2, 1));
   const movers = [G.player.vehicle, G.bail && G.bail.coast, ...G.traffic.cars.filter(c => c.active), ...G.rivals.cars, ...G.street.cars].filter(Boolean);
   G.crowd.update(dt, t, G.player, movers, camera, (p, txt) => G.ui.pedBubble(p, txt), G.env.hour);
-  G.life.update(dt, t, G.env.night, G.env.hour); G.birds.update(dt, t, camera); G.gifts.update(dt, t, camera); G.street.update(dt, t, camera); G.serp.update(dt, t, camera); G.ponte.update(dt, t, camera); G.ilhas.update(dt, t, camera); G.boatRace.update(dt, t); G.mar.update(dt, t); G.jetRace.update(dt, t); G.fleet.update(dt); G.palms.update(dt, camera.position); if (G.breaks) G.breaks.update(dt, camera.position); G.ads.update(dt, t, camera); G.gauchos.update(dt); G.mega.update(dt, t, camera, G.env.night); G.boutique.update(dt, t, camera, G.env.night); G.estabs.update(dt, t, camera, G.env.night); G.offroad.update(dt, t, camera); if (G.sol3d) G.sol3d.update(dt, t, camera); if (G.paint) G.paint.update(dt, t, camera, G.env.night); G.beach.update(dt, t, camera, G.env.hour); G.orla.update(dt, t, camera, G.env.hour); G.bail.update(dt, camera);
+  G.life.update(dt, t, G.env.night, G.env.hour); G.birds.update(dt, t, camera); G.gifts.update(dt, t, camera); G.street.update(dt, t, camera); G.serp.update(dt, t, camera); G.ponte.update(dt, t, camera); G.ilhas.update(dt, t, camera); G.boatRace.update(dt, t); G.mar.update(dt, t); G.jetRace.update(dt, t); G.fleet.update(dt); G.palms.update(dt, camera.position); if (G.breaks) G.breaks.update(dt, camera.position); G.ads.update(dt, t, camera); G.gauchos.update(dt); G.mega.update(dt, t, camera, G.env.night); G.boutique.update(dt, t, camera, G.env.night); G.estabs.update(dt, t, camera, G.env.night); G.offroad.update(dt, t, camera); if (G.nov) G.nov.update(dt, t, camera); if (G.sol3d) G.sol3d.update(dt, t, camera); if (G.paint) G.paint.update(dt, t, camera, G.env.night); G.beach.update(dt, t, camera, G.env.hour); G.orla.update(dt, t, camera, G.env.hour); G.bail.update(dt, camera);
   G._hudT = (G._hudT || 0) - dt; if (G._hudT <= 0) { G._hudT = 0.5; const h = $('hud'); if (G.started && !G.paused && !G.garageOpen && !G.raceMenu && !G.homeIntro && h) { let fixed = 0; if (h.classList.contains('ghide')) { h.classList.remove('ghide'); fixed++; } if (h.hidden) { h.hidden = false; fixed++; } if (document.body.classList.contains('cine')) { document.body.classList.remove('cine'); fixed++; } if (fixed) G.hudFixes = (G.hudFixes || 0) + fixed; } }
   G.rivals.update(dt, t, G.missions.active && G.missions.active.race && G.missions.active.race.rivals ? G.missions.active : null);
   G.crowd.quiet = !!G.talk.cur; G.talk.update(dt, t, camera); G.powers.update(dt, t); G.jet.update(dt, t); G.home.update(dt, t, G.env.night, camera);
@@ -1167,7 +1170,7 @@ window.MBD = {
   sim(n, dt = 1 / 30) { const t0 = performance.now(); for (let i = 0; i < n; i++) step(dt); recordStep((performance.now() - t0) / Math.max(1, n)); }, // testes: avança a lógica sem desenhar
   frameStats: () => G.frameStats(),
   cam: () => camera, jet: () => G.jet, home: () => G.home, voice: () => G.voice, callHeli: () => G.callHeli(), callPlane: () => G.callPlane(), plane: () => G.plane, race: () => G.race, track: () => G.track, fx: () => G.fx, drift: () => G.drift,
-  life: () => G.life, crowd: () => G.crowd, birds: () => G.birds, gifts: () => G.gifts, street: () => G.street, serp: () => G.serp, ponte: () => G.ponte, ilhas: () => G.ilhas, boatRace: () => G.boatRace, mega: () => G.mega, gps: () => G.gps, beach: () => G.beach, orla: () => G.orla, enterCar: (v) => G.enterCar(v), vehicles: () => G.vehicles,
+  life: () => G.life, crowd: () => G.crowd, birds: () => G.birds, gifts: () => G.gifts, street: () => G.street, serp: () => G.serp, ponte: () => G.ponte, nov: () => G.nov, ilhas: () => G.ilhas, boatRace: () => G.boatRace, mega: () => G.mega, gps: () => G.gps, beach: () => G.beach, orla: () => G.orla, enterCar: (v) => G.enterCar(v), vehicles: () => G.vehicles,
   leaveCar: (s) => G.leaveCar(s), drive: () => DriveUI, respawnFade, onActTap, enterNearest, MOTOR, input,
   jetRace: () => G.jetRace, rec: () => G.rec, lighten: () => lightenLive(), persist: () => persist(), get flags() { return { started: !!G.started, resumed: !!G.resumed, lightened: !!G.lightened, pauseOpen: !!G.pauseOpen, ctxLost: G.ctxLost || 0 }; }, // t433
   perf: () => ({ hd: G.hd && G.hd.state, q: Q.level, detected: qDetected, autoQ: save.autoQ || null, pr: +pr.toFixed(2), prMax: Q.prMax, p90: +adP90.toFixed(1), adUpWait, fps: +fps.toFixed(1), shadows: renderer.shadowMap.enabled, bloom: !!bloom, ao: !!(FX.ao && FX.ao.enabled), smaa: !!(FX.smaa && FX.smaa.enabled), fxErr: FX.err, mem: navigator.deviceMemory || null, cores: navigator.hardwareConcurrency || null }), // t432

@@ -6,7 +6,7 @@ export const WATER_Y = -0.6;
 // vida na praia (beachlife.js): quadras de vôlei ficam livres de guarda-sóis; guarda-sóis/toalhas exportados para banhistas
 export const BEACH = { courts: [{ x: 366, z: -350, hw: 4.5, hl: 9 }, { x: 366, z: 210, hw: 4.5, hl: 9 }], umbrellas: [], towels: [],
   // áreas da orla reservadas (t386): academia ao ar livre, arena de futebol, clube de tênis e roda do pôr do sol — sem guarda-sóis nelas
-  keep: [{ x: 346, z: 95, hw: 11, hl: 10 }, { x: 356, z: -210, hw: 12, hl: 23 }, { x: 353, z: 464, hw: 17, hl: 18 }, { x: 372, z: -60, hw: 8, hl: 8 }, { x: 332, z: 162, hw: 5, hl: 16 }] }; // t476: + bolsão 4x4
+  keep: [{ x: 346, z: 95, hw: 11, hl: 10 }, { x: 356, z: -210, hw: 12, hl: 23 }, { x: 353, z: 464, hw: 17, hl: 18 }, { x: 372, z: -60, hw: 8, hl: 8 }, { x: 332, z: 162, hw: 5, hl: 16 }, { x: 355, z: 320, hw: 14, hl: 92 }] }; // t476: + bolsão 4x4 · t483: rampas de vidro + tunados (src/rampas.js)
 export const inKeep = (x, z, m = 0) => BEACH.keep.some(c => Math.abs(x - c.x) < c.hw + m && Math.abs(z - c.z) < c.hl + m);
 export const SHORE_X = 390;
 export const BOUNDS = { x0: -1100, x1: 1500, z0: -1100, z1: 1160 }; // leste/sul ampliados p/ a ponte sobre o mar
@@ -68,7 +68,7 @@ export const BLOCKS = [];
 {
   const IX = [60, 180, 300];
   for (let i = 0; i < 2; i++) for (let j = 0; j < 8; j++)
-    BLOCKS.push({ x0: IX[i], x1: IX[i + 1], z0: Z9[j], z1: Z9[j + 1], kind: i === 1 ? 'deco' : 'hotel', lojas: i === 1 && j === 5, estab: i === 1 && j === 4 }); /* estab: café, lanchonete, surf shop e sorveteria (src/estab.js) */ // lojas: frente da orla com as duas lojas (src/boutique.js)
+    BLOCKS.push({ x0: IX[i], x1: IX[i + 1], z0: Z9[j], z1: Z9[j + 1], kind: i === 1 ? 'deco' : 'hotel', lojas: i === 1 && j === 5, estab: i === 1 && j === 4, estab2: i === 1 && j === 3 }); /* t483: estab2 = +4 lojas (padaria, livraria, floricultura, pizzaria) */ /* estab: café, lanchonete, surf shop e sorveteria (src/estab.js) */ // lojas: frente da orla com as duas lojas (src/boutique.js)
   const MX = [-660, -540, -420, -300];
   for (let i = 0; i < 3; i++) for (let j = 0; j < 8; j++) {
     const b = { x0: MX[i], x1: MX[i + 1], z0: Z9[j], z1: Z9[j + 1], kind: 'tower' };
@@ -120,7 +120,7 @@ export function baseGroundY(x, z) {
   if (landBase(x, z)) { if (x > 330 && x >= ISL.x0) return -(x - 330) * 0.011; return 0; }
   return -6;
 }
-export function isWaterDeep(x, z) { return groundY(x, z) < -1.2 && !onPier(x, z); }
+export function isWaterDeep(x, z) { const p = onPier(x, z); if (p && p.over) return true; return groundY(x, z) < -1.2 && !p; } // t483: píer alto (over) deixa barcos e jet skis passarem por baixo
 // t420: carro entra no mar raso pela praia (água até ~metade do carro); mais fundo que isso o carro para com suavidade
 export const CAR_WADE = 0.72, WADE_FLOOR = WATER_Y - CAR_WADE;
 export function wadeable(x, z) { if (!(x > BOUNDS.x0 + 5 && x < BOUNDS.x1 && z > BOUNDS.z0 && z < BOUNDS.z1)) return false; const g = groundY(x, z); return g <= -0.3 && g >= WADE_FLOOR && !onPier(x, z) && !onBridge(x, z); }
@@ -587,7 +587,7 @@ export function buildWorld(scene, Q) {
           const w = Math.min(14 + R() * 16, sd.a1 - 1 - a); if (w < 10) break;
           const h = hmin + R() * (hmax - hmin);
           const cz = a + w / 2;
-          if ((b.lojas || (b.estab && a < 130 && a + w > 19)) && sd.ry > 0) { decoSkip(); a += w; continue; } // lugar das lojas da orla: consome o mesmo sorteio para o resto da cidade não mudar
+          if ((b.lojas || (b.estab && a < 130 && a + w > 19) || (b.estab2 && a < -21 && a + w > -131)) && sd.ry > 0) { decoSkip(); a += w; continue; } // lugar das lojas da orla: consome o mesmo sorteio para o resto da cidade não mudar
           const r = decoBuilding(sd.fixed, cz, w - 0.6, deep - 2, Math.round(h / 3.5) * 3.5 + 0.5, sd.ry);
           if (b.kind === 'deco' && sd.ry > 0 && !flamingoAt.set && Math.abs(cz + 220) < 25) { flamingoAt.x = sd.fixed + deep / 2; flamingoAt.z = cz; flamingoAt.set = 1; }
           a += w;
