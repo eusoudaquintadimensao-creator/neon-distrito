@@ -45,7 +45,7 @@ Abra o link do GitHub Pages no navegador (celular ou computador) e toque em **Jo
   pinturas novas e níveis de nitro. Ranking com 8 rivais e o chefão @rei.da.orla.
 - **Missões:** entregas com tempo, táxi, corridas (com medalhas e recorde), regata de lancha, pedidos de foto
   pelo app Sinal e 24 conchas neon escondidas. Dinheiro e seguidores como recompensa.
-- **Celular do jogo:** missões, mapa, rádio, clima/horário, feed Sinal, progresso, ajustes e ajuda.
+- **Celular do jogo:** missões, mapa, rádio, clima/horário, feed Sinal, progresso, ajustes, ajuda e o app Águia Primordial English (abre numa nova aba).
 - **Rádio original** feito com WebAudio: Sinal 2088 (synthwave), Torre Industrial e Névoa FM.
 - Minimapa giratório, mapa completo com GPS, qualidade gráfica baixa/média/alta com detecção automática,
   progresso salvo no aparelho e instalação como app (PWA).
