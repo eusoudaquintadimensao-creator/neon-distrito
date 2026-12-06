@@ -5,3 +5,4 @@
 - 01:51 Neon: t476 i PASS, t413 i PASS, t480 i FAIL (modelo ficou 'idle' sob carga ~27; re-rodar isolado depois de t426/t439). Live Solara t483 i ALL PASS registrado (c49c97d).
 - 02:10 Neon t480 i falha IDÊNTICA no main de controle (jogo-cyberpunk 8766, mesma carga ~27) → carga, não regressão. t426 i falhou (sobrevoo, padrão de carga), t439 d rc=2 (protocolo/carga) — re-rodando t439 d isolado.
 - 02:25 Passo 1 Neon: encerrei keys.sh/t439 próprios duplicados; rodando só t483 i (setsid) → /workspace/t483/runs/N-t483-i-final.txt
+- 02:25 AVISO: meu pkill de chrome do puppeteer (-u box) pode ter matado testes de outros bots no mesmo instante; reportar. Só t483 i Neon rodando agora.
