@@ -17,6 +17,14 @@ export const LOJAS = { key: 'nd-lojas496-v1', money: '🪙', shops: [ // (o Neon
     items: [['Ouvir um som', 0, 'som'], ['Quiz musical', 0, 'quiz'], ['Disco de vinil', 8, 'col']], hi: ['Bem-vindo! Escolha um disco.', 'Topa um quiz musical?'] },
   { id: 'pedal', kind: 'bike', name: 'Pedal Neon', sub: 'ALUGUEL DE BICICLETA E PATINETE', icon: '🚲', x: 208, z: -636, f: 's', W: 16, D: 12, wall: 0x1c1430, facade: 0x2ab3b8, aw: ['#2ab3b8', '#ffffff'], neon: '#3fe0c5', floor: ['#e8e2d4', '#cfd8d0'],
     items: [['Alugar bicicleta', 3, 'bike'], ['Alugar patinete', 2, 'scoot'], ['Capacete colorido', 5, 'col']], hi: ['Bora pedalar pela orla?', 'Capacete sempre, combinado?'] },
+  { id: 'mare', kind: 'cafe', name: 'Café Pixel Maré', sub: 'CAFÉ · TAPIOCA · BOLO', icon: '☕', x: 338, z: -88, f: 'w', W: 14, D: 10, wall: 0xfbf3e4, facade: 0x3aa7a3, aw: ['#3aa7a3', '#fff6e0'], neon: '#5ff0e0', floor: ['#c9a27a', '#b88f66'],
+    items: [['Tapioca de coco', 4, 'food', 22], ['Café com leite', 3, 'food', 14], ['Bolo de cenoura', 4, 'food', 20]], hi: ['Bem-vindo ao Pixel Maré!', 'A tapioca sai na hora!'] },
+  { id: 'suco', kind: 'suco', name: 'Suco Neon', sub: 'SUCOS · VITAMINAS · ÁGUA DE COCO', icon: '🥤', x: 338, z: 128, f: 'w', W: 14, D: 10, wall: 0xfffbea, facade: 0xffa21f, aw: ['#ffa21f', '#ffffff'], neon: '#ffd24a', floor: ['#fff1c9', '#ffe2a0'],
+    items: [['Suco de manga', 4, 'food', 20], ['Água de coco', 3, 'food', 16], ['Vitamina de morango', 5, 'food', 26]], hi: ['Oi! Suco geladinho?', 'A água de coco é da praia mesmo!'] },
+  { id: 'surf3', kind: 'surf', name: 'Surf Circuito', sub: 'PRANCHAS · QUILHAS · ÓCULOS', icon: '🏄', x: 338, z: 204, f: 'w', W: 14, D: 10, wall: 0xeef6fb, facade: 0x1f6fd0, aw: ['#1f6fd0', '#ffffff'], neon: '#4fb8ff', floor: ['#d9b98c', '#cfae80'],
+    items: [['Óculos de sol', 7, 'col'], ['Quilha azul', 5, 'col'], ['Toalha listrada', 6, 'col']], hi: ['Fala! As ondas estão boas hoje.', 'Quer dicas de onde surfar?'] },
+  { id: 'brisa', kind: 'sorvete', name: 'Gelato Holograma', sub: 'SORVETE · PICOLÉ · MILK-SHAKE', icon: '🍦', x: 338, z: -264, f: 'w', W: 14, D: 10, wall: 0xfff6fa, facade: 0x9b6bff, aw: ['#9b6bff', '#ffffff'], neon: '#c79bff', floor: ['#fff0f5', '#e8dcff'],
+    items: [['Sorvete de coco', 4, 'food', 20], ['Picolé de uva', 3, 'food', 15], ['Milk-shake de baunilha', 6, 'food', 30]], hi: ['Oi! Calor pede sorvete!', 'O de coco é o mais pedido.'] },
 ] };
 
 const QUIZ = [['Qual instrumento tem 6 cordas e é tocado no colo?', ['Violão', 'Tambor', 'Flauta'], 0], ['Quantas notas tem a escala dó-ré-mi…?', ['5', '7', '12'], 1], ['Qual destes é de percussão?', ['Saxofone', 'Pandeiro', 'Violino'], 1], ['O piano tem teclas…', ['Pretas e brancas', 'Só azuis', 'Redondas'], 0], ['Qual instrumento se toca soprando?', ['Flauta', 'Cavaquinho', 'Bateria'], 0]];
@@ -78,7 +86,7 @@ export class Lojas496 {
     if (s.kind === 'surf') for (let k = 0; k < 4; k++) { const b = box(0.55, 2.2, 0.08, -3 + k * 2, 1.2, -hd + 0.45, std({ color: cols[k], roughness: 0.4 })); b.rotation.z = 0.08; }
     if (s.kind === 'bike') for (let k = 0; k < 3; k++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.04, 6, 16), std({ color: 0x222222 })); own.push(r.geometry); for (const dz of [-0.55, 0.55]) { const w = r.clone(); w.rotation.y = Math.PI / 2; w.position.set(-3 + k * 1.6, 0.36, 1 + dz); g.add(w); } box(0.06, 0.06, 1.0, -3 + k * 1.6, 0.66, 1, std({ color: cols[k] })); }
     if (s.kind === 'musica') { for (let k = 0; k < 6; k++) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.02, 20), std({ color: 0x111111, roughness: 0.3 })); own.push(d.geometry); d.rotation.x = Math.PI / 2; d.position.set(-3.5 + k * 1.4, 2.6, -hd + 0.25); g.add(d); } }
-    if (s.kind === 'sorvete' || s.kind === 'cafe') { for (const x of [-3.5, 3.5]) { box(0.9, 0.06, 0.9, x, 0.75, 1.6, wood); box(0.08, 0.75, 0.08, x, 0.37, 1.6, wood); } }
+    if (s.kind === 'sorvete' || s.kind === 'cafe' || s.kind === 'suco') { for (const x of [-3.5, 3.5]) { box(0.9, 0.06, 0.9, x, 0.75, 1.6, wood); box(0.08, 0.75, 0.08, x, 0.37, 1.6, wood); } }
     const mt = canvasTex(512, 256, (c, w, h) => { c.fillStyle = '#1d1d1f'; c.fillRect(0, 0, w, h); c.fillStyle = s.neon; c.font = '800 34px sans-serif'; c.textAlign = 'center'; c.fillText(s.icon + ' ' + s.name, w / 2, 48); c.fillStyle = '#fff'; c.font = '600 28px sans-serif'; s.items.forEach((it, i) => c.fillText(it[0] + (it[1] ? '  ' + LOJAS.money + it[1] : ''), w / 2, 108 + i * 48)); }); own.push(mt);
     const mg = new THREE.PlaneGeometry(3.2, 1.6); own.push(mg); const mm = new THREE.Mesh(mg, bas({ map: mt })); mm.position.set(0, 2.6, -hd + 0.2); g.add(mm);
     // atendente + clientes
