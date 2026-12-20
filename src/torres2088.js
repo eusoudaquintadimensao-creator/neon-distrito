@@ -1571,12 +1571,27 @@ export class Torres2088 {
         '.t88-sub{font:500 12px/1.3 system-ui,sans-serif;color:#94d8f8;margin:0 0 12px;}',
         '.t88-btn{display:block;width:100%;margin:7px 0;padding:11px 14px;border-radius:11px;border:1.5px solid #00f0ff;background:rgba(0,240,255,.12);color:#fff;font:700 14px/1.2 system-ui,sans-serif;cursor:pointer;text-align:left;}',
         '.t88-btn:hover{background:rgba(255,209,102,.22);border-color:#ffd166;}',
-        '.t88-heli{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:rgba(9,15,28,.9);border:1.5px solid #ffd166;border-radius:16px;padding:8px 12px;z-index:880;max-width:96vw;font-family:system-ui,sans-serif;}',
+        '.t88-heli{position:fixed;left:12px;bottom:252px;transform:none;display:grid;grid-template-columns:repeat(2,auto);gap:6px;align-items:center;justify-items:stretch;background:transparent;border:0;padding:0;z-index:880;max-width:46vw;font-family:system-ui,sans-serif;pointer-events:auto;}',
         '.t88-heli[hidden]{display:none;}',
-        '.t88-hstat{color:#ffd166;font:800 13px/1.2 system-ui,sans-serif;padding:0 6px;}',
-        '.t88-hbtn{padding:7px 11px;border-radius:10px;border:1.5px solid #00f0ff;background:rgba(0,240,255,.15);color:#fff;font:700 12px/1 system-ui,sans-serif;cursor:pointer;user-select:none;}',
-        '.t88-hbtn.gold{border-color:#ffd166;background:rgba(255,209,102,.18);color:#ffe89e;}',
-        '.t88-hbtn.exit{border-color:#ff4d6d;background:rgba(255,77,109,.2);}',
+        '.t88-hstat{grid-column:1 / -1;color:#ffe08a;font:800 12px/1.2 system-ui,sans-serif;padding:4px 9px;border-radius:999px;background:rgba(10,18,36,.28);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);text-shadow:0 1px 3px #000,0 0 4px #000;text-align:center;pointer-events:none;}',
+        '.t88-hbtn{min-height:36px;padding:8px 10px;border-radius:11px;border:1px solid rgba(255,255,255,.35);background:rgba(10,18,36,.28);color:#fff;font:800 12px/1 system-ui,sans-serif;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);text-shadow:0 1px 3px #000,0 0 4px #000;white-space:nowrap;}',
+        '.t88-hbtn.gold{border-color:rgba(255,209,102,.6);color:#ffe89e;}',
+        '.t88-hbtn.exit{border-color:rgba(255,120,140,.65);color:#ffd6de;}',
+        '.t88-hbtn:active{background:rgba(0,240,255,.32);}',
+        'body.touch .t88-heli{left:10px;bottom:14px;gap:5px;max-width:48vw;}',
+        'body.touch .t88-hbtn{min-height:34px;padding:7px 8px;font-size:11.5px;}',
+        'body.touch.t88-flying #stick,body.touch.t88-flying #stickZone,body.touch.t88-flying #btns,body.t88-flying #prancha517,body.t88-flying #t88TpBtn{display:none!important;}',
+        '.t88-rstick{position:fixed;right:18px;bottom:18px;width:124px;height:124px;border-radius:50%;z-index:881;pointer-events:auto;touch-action:none;background:radial-gradient(circle at 50% 42%,rgba(22,36,60,.26),rgba(8,14,26,.30));border:2px solid rgba(255,255,255,.38);box-shadow:0 0 14px rgba(0,240,255,.28);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);user-select:none;-webkit-user-select:none;}',
+        '.t88-rstick[hidden]{display:none!important;}',
+        '.t88-rknob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:radial-gradient(circle at 35% 32%,rgba(255,246,214,.85),rgba(255,209,102,.6) 45%,rgba(92,60,14,.55) 100%);border:2px solid rgba(255,255,255,.7);pointer-events:none;}',
+        '.t88-rlbl{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);white-space:nowrap;color:#eaf8ff;font:700 10.5px/1 system-ui,sans-serif;text-shadow:0 1px 3px #000;pointer-events:none;}',
+        '@media(max-height:440px){.t88-rstick{width:100px;height:100px;right:14px;bottom:12px}.t88-rknob{width:44px;height:44px;margin:-22px 0 0 -22px}}',
+        '.t88-tp{position:fixed;z-index:46;pointer-events:auto;touch-action:manipulation;display:flex;align-items:center;gap:6px;min-height:42px;padding:8px 14px;border-radius:999px;border:2px solid #ffd166;background:linear-gradient(160deg,rgba(12,20,40,.94),rgba(20,34,64,.92));color:#ffe9a8;font:800 14px/1.1 system-ui,sans-serif;letter-spacing:.2px;white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 0 0 1.5px rgba(0,240,255,.55),0 0 16px rgba(0,240,255,.55),0 6px 20px rgba(0,0,0,.55);text-shadow:0 1px 3px rgba(0,0,0,.8);animation:t88tpPulse 2.4s ease-in-out infinite;}',
+        '.t88-tp:hover,.t88-tp:active{background:linear-gradient(160deg,rgba(40,32,12,.96),rgba(20,40,70,.94));color:#fff6d6;transform:scale(1.03);}',
+        '.t88-tp[hidden]{display:none!important;}',
+        '@keyframes t88tpPulse{0%,100%{box-shadow:0 0 0 1.5px rgba(0,240,255,.55),0 0 14px rgba(0,240,255,.45),0 6px 20px rgba(0,0,0,.55);}50%{box-shadow:0 0 0 2px rgba(0,240,255,.85),0 0 24px rgba(0,240,255,.8),0 6px 20px rgba(0,0,0,.55);}}',
+        'body.touch .t88-tp{min-height:40px;padding:8px 12px;font-size:13px;}',
+        'body.tpHide .t88-tp,body.lojaOpen .t88-tp,body.pintOpen .t88-tp{display:none!important;}',
       ].join('');
       document.head.appendChild(st);
     }
@@ -1632,6 +1647,149 @@ export class Torres2088 {
 
     this.heliHud.append(this.heliStat, bUp, bDn, bTurbo, bRoll, bLoop, bWhip, bExit);
     document.body.appendChild(this.heliHud);
+
+    // Analógico de voo translúcido no lado DIREITO (toque/celular) enquanto pilota o helicóptero 6 hélices
+    this.flyStick = { x: 0, y: 0, id: null };
+    this.rStick = makeEl('div', 't88-rstick');
+    this.rStick.id = 't88RStick';
+    this.rStick.hidden = true;
+    this.rKnob = makeEl('div', 't88-rknob');
+    this.rStick.append(this.rKnob, makeEl('div', 't88-rlbl', 'Direção · Girar'));
+    const rsMove = (e) => {
+      const r = this.rStick.getBoundingClientRect();
+      const R = Math.max(20, r.width * 0.36);
+      let dx = (e.clientX - (r.left + r.width / 2)) / R;
+      let dy = (e.clientY - (r.top + r.height / 2)) / R;
+      const d = Math.hypot(dx, dy);
+      if (d > 1) { dx /= d; dy /= d; }
+      this.flyStick.x = Math.abs(dx) < 0.08 ? 0 : dx;
+      this.flyStick.y = Math.abs(dy) < 0.08 ? 0 : -dy;
+      this.rKnob.style.transform = 'translate(' + (dx * R).toFixed(1) + 'px,' + (dy * R).toFixed(1) + 'px)';
+    };
+    const rsEnd = (e) => {
+      if (this.flyStick.id !== null && e && e.pointerId !== this.flyStick.id) return;
+      this.flyStick.id = null; this.flyStick.x = 0; this.flyStick.y = 0;
+      this.rKnob.style.transform = 'translate(0px,0px)';
+    };
+    this.rStick.addEventListener('pointerdown', (e) => {
+      e.stopPropagation(); e.preventDefault();
+      this.flyStick.id = e.pointerId;
+      try { this.rStick.setPointerCapture(e.pointerId); } catch { }
+      rsMove(e);
+    });
+    this.rStick.addEventListener('pointermove', (e) => { if (this.flyStick.id === e.pointerId) { e.stopPropagation(); rsMove(e); } });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) this.rStick.addEventListener(ev, rsEnd);
+    for (const ev of ['touchstart', 'mousedown', 'click']) this.rStick.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
+    document.body.appendChild(this.rStick);
+
+    // Botão de teletransporte 1 clique para as 8 Torres 2088 (HUD, lado esquerdo)
+    this.tpBtn = makeEl('button', 't88-tp', '🏙️ 8 Torres 2088');
+    this.tpBtn.id = 't88TpBtn';
+    this.tpBtn.type = 'button';
+    this.tpBtn.title = 'Teletransportar para a entrada das 8 Torres 2088';
+    this.tpBtn.setAttribute('aria-label', 'Teletransportar para as 8 Torres 2088');
+    const tpStop = (e) => { e.stopPropagation(); };
+    for (const ev of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'dblclick']) {
+      this.tpBtn.addEventListener(ev, tpStop, { passive: true });
+    }
+    this.tpBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      const now = performance.now();
+      if (this._tpLast && now - this._tpLast < 600) return;
+      this._tpLast = now;
+      this.teleportToOceanPlaza();
+      try { this.tpBtn.blur(); } catch { }
+    });
+    document.body.appendChild(this.tpBtn);
+    this._placeTpBtn();
+    window.addEventListener('resize', () => this._placeTpBtn());
+    window.addEventListener('orientationchange', () => setTimeout(() => this._placeTpBtn(), 250));
+    this._tpTimer = setInterval(() => { try { this._placeTpBtn(); } catch { } }, 500);
+  }
+
+  // Posiciona o botão sem cobrir minimapa, barra superior, botões do olho nem Correr/Prancha
+  _placeTpBtn() {
+    const b = this.tpBtn;
+    if (!b) return;
+    const G = this.G;
+    const startEl = document.getElementById('start');
+    const startVisible = !!(startEl && !startEl.hidden && getComputedStyle(startEl).display !== 'none');
+    const show = !startVisible && !(G && G.started === false);
+    if (b.hidden === show) b.hidden = !show;
+    if (!show) return;
+    const W = window.innerWidth, H = window.innerHeight;
+    const rectOf = (id) => {
+      const el = document.getElementById(id);
+      if (!el || el.hidden) return null;
+      const r = el.getBoundingClientRect();
+      return r.width > 4 && r.height > 4 ? r : null;
+    };
+    const mr = rectOf('mapw');
+    const er = rectOf('bEye3') || rectOf('bEye2') || rectOf('bClean');
+    const bw = b.offsetWidth || 150, bh = b.offsetHeight || 42;
+    let left = 12, top = 124;
+    if (mr && mr.top > H * 0.45) {
+      // Desktop: minimapa embaixo à esquerda → botão logo acima do minimapa
+      left = mr.left;
+      top = mr.top - bh - 10;
+    } else if (mr) {
+      // Toque: minimapa no alto à esquerda
+      if (W > H && H < 560) {
+        // Celular deitado: à direita do minimapa/olhos, no alto (abaixo fica o analógico)
+        left = Math.max(mr.right, er ? er.right : 0) + 10;
+        top = mr.top + 2;
+      } else {
+        // Celular em pé: logo abaixo do minimapa, acima do analógico
+        left = Math.max(8, mr.left);
+        top = mr.bottom + 10;
+      }
+    } else if (er) {
+      left = 8;
+      top = er.bottom + 10;
+    }
+    left = clamp(left, 6, Math.max(6, W - bw - 6));
+    top = clamp(top, 6, Math.max(6, H - bh - 6));
+    const ls = Math.round(left) + 'px', ts = Math.round(top) + 'px';
+    if (b.style.left !== ls) b.style.left = ls;
+    if (b.style.top !== ts) b.style.top = ts;
+  }
+
+  // Teleporte 1 clique: praça de entrada à beira-mar, de frente para as 8 torres
+  teleportToOceanPlaza() {
+    const p = this.G.player;
+    if (!p) return false;
+    const G = this.G;
+    if (this.heli.active) this.exitHelicopter(true);
+    try { if (p.vehicle && G.leaveCar) G.leaveCar(true); } catch { }
+    try { if (G.jet && G.jet.on && G.jet.set) G.jet.set(false, true); } catch { }
+    try { if (G.bail && G.bail.mode && G.bail.cancel) G.bail.cancel(); } catch { }
+    this.elev.riding = false;
+    this.closeElevMenu();
+    this.activeTower = null;
+    this.deck = 'ground';
+    this._deckVy = 0;
+    const x = -341, z = -728, h = Math.PI; // centro da praça sul, olhando para o norte (-Z) onde estão as torres
+    if (G.teleport) {
+      try { G.teleport(x, z, h); } catch { }
+    }
+    p.x = x; p.z = z; p.h = h;
+    p.y = PLATFORM_2088.y;
+    p.vx = 0; p.vy = 0; p.vz = 0; p.grounded = true;
+    if (G.hero && G.hero.g) {
+      G.hero.g.visible = true;
+      G.hero.g.position.set(p.x, p.y, p.z);
+      G.hero.g.rotation.set(0, h, 0);
+    }
+    G.camYaw = h;
+    G.camPitch = -0.35; // quase nivelado, para as torres altas preencherem a visão
+    try { if (G.snapCam) G.snapCam(); } catch { }
+    G.camYaw = h;
+    this._playTone(523.25, 1046.5, 0.35);
+    if (G.ui && G.ui.toast) {
+      G.ui.toast('🏙️ Você chegou às 8 Torres 2088! Entre no saguão de ouro, suba no elevador panorâmico até a cobertura e pilote o helicóptero de 6 hélices no heliponto.', 4600);
+    }
+    return true;
   }
 
   _bindKeys() {
@@ -1885,9 +2043,10 @@ export class Torres2088 {
       const H = this.heli;
       const t = this.heli.tower;
       const ds = this.G && this.G.dualStick534 && this.G.dualStick534.active ? this.G.dualStick534 : null;
-      const fwd = clamp((my || 0) + (ds ? ds.ly : 0), -1, 1);
+      const fs = this.flyStick || { x: 0, y: 0 };
+      const fwd = clamp((my || 0) + (ds ? ds.ly : 0) + fs.y, -1, 1);
       const strafe = clamp(ds ? ds.lx : 0, -1, 1);
-      const yawIn = clamp((mx || 0) + (ds ? ds.rx : 0), -1, 1);
+      const yawIn = clamp((mx || 0) + (ds ? ds.rx : 0) + fs.x, -1, 1);
 
       let stuntPitch = 0, stuntRoll = 0;
       if (H.stunt) {
@@ -2187,9 +2346,23 @@ export class Torres2088 {
     this._updateHUD();
   }
 
+  _setFlyingUI(on) {
+    const touch = document.body.classList.contains('touch');
+    document.body.classList.toggle('t88-flying', !!on);
+    if (this.rStick) {
+      const show = !!on && touch;
+      if (this.rStick.hidden === show) this.rStick.hidden = !show;
+      if (!show && this.flyStick && (this.flyStick.x || this.flyStick.y || this.flyStick.id !== null)) {
+        this.flyStick.id = null; this.flyStick.x = 0; this.flyStick.y = 0;
+        this.rKnob.style.transform = 'translate(0px,0px)';
+      }
+    }
+  }
+
   _updateHUD() {
     if (this.heli.active) {
       this.heliHud.hidden = false;
+      this._setFlyingUI(true);
       this.statusEl.hidden = true;
       this.promptEl.hidden = true;
       const kmh = Math.round(Math.hypot(this.heli.vx, this.heli.vz) * 3.6);
@@ -2199,6 +2372,7 @@ export class Torres2088 {
       return;
     }
     this.heliHud.hidden = true;
+    this._setFlyingUI(false);
 
     if (this.elev.riding && this.elev.tower) {
       this.statusEl.hidden = false;
