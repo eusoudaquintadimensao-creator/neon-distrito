@@ -211,29 +211,142 @@ function towerCenterOffset(style, t) {
 }
 
 function createSharedMaterials() {
-  // Textura de fachada futurística vidraçada com traçado neon e reflexos
-  const facadeTex = canvasTex(256, 512, (c, w, h) => {
-    const g = c.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#0c1f3a');
-    g.addColorStop(0.5, '#13315c');
-    g.addColorStop(1, '#091628');
-    c.fillStyle = g;
-    c.fillRect(0, 0, w, h);
-    // Faixas horizontais de andares envidraçados
-    for (let y = 0; y < h; y += 16) {
-      c.fillStyle = y % 64 === 0 ? 'rgba(180,245,255,0.42)' : 'rgba(90,190,255,0.18)';
-      c.fillRect(0, y, w, y % 64 === 0 ? 3 : 2);
-      c.fillStyle = 'rgba(255,215,120,0.08)';
-      c.fillRect(0, y + 6, w, 4);
-    }
-    // Montantes verticais futurísticos
-    for (let x = 0; x < w; x += 32) {
-      c.fillStyle = 'rgba(210,240,255,0.22)';
-      c.fillRect(x, 0, 2, h);
-    }
-  });
-  facadeTex.wrapS = facadeTex.wrapT = THREE.RepeatWrapping;
-  facadeTex.repeat.set(8, 18);
+  // Fachada cortina de vidro realista (1024x2048): vidro fumê safira/obsidiana dominante com reflexos de céu
+  // noturno e da cidade, montantes finos champagne-gold/cromo escuro, lajes de andar, e janelas de interiores de
+  // luxo acesas de forma variada (âmbar quente, ciano frio), com cortinas, persianas e silhuetas de móveis.
+  // A maioria dos painéis é vidro escuro refletivo (não mosaico de cores), como um arranha-céu de luxo real.
+  const FW = 1024, FH = 2048, COLS = 14, ROWS = 40;
+  const cw = FW / COLS, ch = FH / ROWS;
+  const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+  const texCache = new Map();
+  const buildFacade = (seed) => {
+    if (texCache.has(seed)) return texCache.get(seed);
+    const mk = (kind) => {
+      const c = document.createElement('canvas'); c.width = FW; c.height = FH;
+      const g = c.getContext('2d');
+      const isColor = kind === 'color', isEmis = kind === 'emis', isRough = kind === 'rough';
+      if (isColor) { g.fillStyle = '#8f7a4a'; g.fillRect(0, 0, FW, FH); }
+      else if (isEmis) { g.fillStyle = '#000000'; g.fillRect(0, 0, FW, FH); }
+      else if (isRough) { g.fillStyle = '#5c5c5c'; g.fillRect(0, 0, FW, FH); }
+      else { g.fillStyle = '#f0f0f0'; g.fillRect(0, 0, FW, FH); }
+      for (let ry = 0; ry < ROWS; ry++) {
+        const floorMood = hash(ry, seed, 1);
+        const floorDark = floorMood < 0.18;
+        const floorBright = floorMood > 0.86;
+        const floorWarm = hash(ry, seed, 9) < 0.66;
+        for (let cx = 0; cx < COLS; cx++) {
+          const x0 = cx * cw, y0 = ry * ch;
+          const gx = x0 + 3, gy = y0 + 5, gw = cw - 6, gh = ch - 8;
+          const lit = hash(cx, ry, seed + 2);
+          let litChance = floorDark ? 0.06 : floorBright ? 0.8 : 0.34;
+          const block = hash(Math.floor(cx / 2), Math.floor(ry / 3), seed + 11);
+          if (block < 0.25) litChance *= 0.35; else if (block > 0.8) litChance = Math.min(0.92, litChance + 0.3);
+          const on = lit < litChance;
+          const warm = hash(cx, ry, seed + 3) < 0.5 ? floorWarm : !floorWarm;
+          const curt = hash(cx, ry, seed + 5);
+          const msel = hash(cx, ry, seed + 6);
+          const blinds = hash(cx, ry, seed + 12);
+          if (isColor) {
+            const grd = g.createLinearGradient(0, gy, 0, gy + gh);
+            const ts = hash(cx, ry, seed + 4);
+            grd.addColorStop(0, ts < 0.5 ? '#2b4468' : '#31496e');
+            grd.addColorStop(0.35, '#15243f');
+            grd.addColorStop(0.8, '#0a1224');
+            grd.addColorStop(1, '#111c32');
+            g.fillStyle = grd; g.fillRect(gx, gy, gw, gh);
+            g.save(); g.beginPath(); g.rect(gx, gy, gw, gh); g.clip();
+            const dg = g.createLinearGradient(gx, gy + gh, gx + gw, gy);
+            dg.addColorStop(0, 'rgba(255,255,255,0)');
+            dg.addColorStop(0.45, 'rgba(170,205,255,0.09)');
+            dg.addColorStop(0.55, 'rgba(255,210,170,0.10)');
+            dg.addColorStop(1, 'rgba(255,255,255,0)');
+            g.fillStyle = dg; g.fillRect(gx, gy, gw, gh);
+            if (on) {
+              const ig = g.createLinearGradient(0, gy, 0, gy + gh);
+              if (warm) { ig.addColorStop(0, '#ffdca0'); ig.addColorStop(0.5, '#e9a955'); ig.addColorStop(1, '#a8672a'); }
+              else { ig.addColorStop(0, '#c9f3fb'); ig.addColorStop(0.5, '#7cc8dc'); ig.addColorStop(1, '#2f7896'); }
+              const intensity = 0.55 + hash(cx, ry, seed + 13) * 0.3;
+              g.globalAlpha = intensity; g.fillStyle = ig; g.fillRect(gx + 1, gy + 1, gw - 2, gh - 2); g.globalAlpha = 1;
+              g.fillStyle = 'rgba(255,250,235,0.45)'; g.fillRect(gx + 1, gy + 1, gw - 2, 3);
+              if (curt < 0.6) {
+                const cwd = 5 + curt * 10;
+                g.fillStyle = warm ? 'rgba(90,52,22,0.55)' : 'rgba(22,52,78,0.5)';
+                g.fillRect(gx + 1, gy + 1, cwd, gh - 2);
+                if (curt < 0.32) g.fillRect(gx + gw - 1 - cwd, gy + 1, cwd, gh - 2);
+              }
+              if (blinds > 0.7) {
+                g.fillStyle = 'rgba(40,28,18,0.35)';
+                const bh = gh * (0.2 + blinds * 0.2);
+                for (let yy = gy + 2; yy < gy + bh; yy += 4) g.fillRect(gx + 1, yy, gw - 2, 1.6);
+              }
+              g.fillStyle = 'rgba(18,12,8,0.45)';
+              if (msel < 0.4) { g.fillRect(gx + 8, gy + gh - 12, gw * 0.45, 9); g.fillRect(gx + 10, gy + gh - 16, gw * 0.4, 4); }
+              else if (msel < 0.7) { g.fillRect(gx + gw * 0.55, gy + gh - 20, 4, 17); g.fillRect(gx + gw * 0.5, gy + gh - 22, gw * 0.22, 3); }
+              else if (msel < 0.9) { g.beginPath(); g.arc(gx + gw * 0.5, gy + gh - 18, 3, 0, Math.PI * 2); g.fill(); g.fillRect(gx + gw * 0.5 - 2.5, gy + gh - 15, 5, 12); }
+              g.fillStyle = 'rgba(20,40,80,0.16)'; g.fillRect(gx, gy, gw, gh * 0.35);
+            } else {
+              for (let k = 0; k < 3; k++) {
+                const rx = gx + 3 + hash(cx + k, ry, seed + 7) * (gw - 6);
+                const ryy = gy + gh * 0.5 + hash(cx, ry + k, seed + 8) * (gh * 0.45);
+                g.fillStyle = k % 2 ? 'rgba(255,190,120,0.16)' : 'rgba(120,220,255,0.14)';
+                g.fillRect(rx, ryy, 2, 2);
+              }
+            }
+            g.restore();
+            g.fillStyle = 'rgba(255,255,255,0.13)'; g.fillRect(gx, gy, 1.2, gh);
+          } else if (isEmis) {
+            if (on) {
+              const ig = g.createLinearGradient(0, gy, 0, gy + gh);
+              if (warm) { ig.addColorStop(0, '#f2c982'); ig.addColorStop(1, '#b8742a'); }
+              else { ig.addColorStop(0, '#a8e2ee'); ig.addColorStop(1, '#2f86a8'); }
+              g.fillStyle = ig; g.fillRect(gx + 1, gy + 1, gw - 2, gh - 2);
+              if (curt < 0.6) {
+                const cwd = 5 + curt * 10;
+                g.fillStyle = 'rgba(0,0,0,0.5)';
+                g.fillRect(gx + 1, gy + 1, cwd, gh - 2);
+                if (curt < 0.32) g.fillRect(gx + gw - 1 - cwd, gy + 1, cwd, gh - 2);
+              }
+              if (blinds > 0.7) { g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(gx + 1, gy + 1, gw - 2, gh * 0.3); }
+              g.fillStyle = 'rgba(0,0,0,0.4)';
+              if (msel < 0.4) g.fillRect(gx + 8, gy + gh - 12, gw * 0.45, 9);
+              else if (msel >= 0.7 && msel < 0.9) { g.beginPath(); g.arc(gx + gw * 0.5, gy + gh - 18, 3, 0, Math.PI * 2); g.fill(); }
+            }
+          } else if (isRough) {
+            g.fillStyle = on ? '#262626' : '#141414';
+            g.fillRect(gx, gy, gw, gh);
+          } else {
+            g.fillStyle = on ? '#bdbdbd' : '#dedede';
+            g.fillRect(gx, gy, gw, gh);
+          }
+        }
+        const sy = ry * ch;
+        if (isColor) {
+          g.fillStyle = '#c2a86e'; g.fillRect(0, sy, FW, 4);
+          g.fillStyle = 'rgba(255,240,205,0.5)'; g.fillRect(0, sy, FW, 1.2);
+          g.fillStyle = 'rgba(12,10,8,0.6)'; g.fillRect(0, sy + 4, FW, 1.6);
+        } else if (isRough) { g.fillStyle = '#5e5e5e'; g.fillRect(0, sy, FW, 5.5); }
+        else if (kind === 'metal') { g.fillStyle = '#f4f4f4'; g.fillRect(0, sy, FW, 5.5); }
+      }
+      for (let cx = 0; cx <= COLS; cx++) {
+        const x = cx * cw;
+        if (isColor) {
+          g.fillStyle = cx % 4 === 0 ? '#d9c28a' : '#9c8760'; g.fillRect(x - 1.6, 0, 3.2, FH);
+          g.fillStyle = 'rgba(255,248,225,0.5)'; g.fillRect(x - 1.6, 0, 0.9, FH);
+        } else if (isRough) { g.fillStyle = '#5c5c5c'; g.fillRect(x - 1.6, 0, 3.2, FH); }
+        else if (kind === 'metal') { g.fillStyle = '#f4f4f4'; g.fillRect(x - 1.6, 0, 3.2, FH); }
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = 16;
+      if (isColor || isEmis) t.colorSpace = THREE.SRGBColorSpace;
+      t.generateMipmaps = true;
+      t.minFilter = THREE.LinearMipmapLinearFilter;
+      return t;
+    };
+    const out = { map: mk('color'), emis: mk('emis'), rough: mk('rough'), metal: mk('metal') };
+    texCache.set(seed, out);
+    return out;
+  };
 
   // Textura de mármore escuro com veios e medalhões dourados (Saguão e Cobertura)
   const marbleGoldTex = canvasTex(256, 256, (c, w, h) => {
@@ -317,7 +430,7 @@ function createSharedMaterials() {
   });
 
   return {
-    facadeTex,
+    buildFacade,
     marbleGoldTex,
     padTex,
     holoTvTex,
@@ -460,14 +573,15 @@ function buildOceanPlatform(mats) {
 }
 
 // ---- Construção da Fachada Ondulada Única + Antena Comprida + Elevador Panorâmico ----
+const ROWS_PER_TILE = 32;
 function buildTowerExterior(spec, mats) {
   const g = new THREE.Group();
   g.position.set(spec.x, PLATFORM_2088.y, spec.z);
 
   const yStart = spec.lobbyH;
   const yEnd = spec.penthouseY;
-  const segY = 34;
-  const segA = 28;
+  const segY = 48;
+  const segA = 44;
   const positions = [];
   const uvs = [];
   const indices = [];
@@ -481,7 +595,7 @@ function buildTowerExterior(spec, mats) {
       const ang = u * Math.PI * 2;
       const r = towerRadius(spec.style, t, ang, spec.baseR);
       positions.push(off.dx + Math.cos(ang) * r, y, off.dz + Math.sin(ang) * r);
-      uvs.push(u * 4, t * 14);
+      uvs.push(u * 2, (y - yStart) / 3.9 / ROWS_PER_TILE);
     }
   }
   const stride = segA + 1;
@@ -500,38 +614,108 @@ function buildTowerExterior(spec, mats) {
   geo.setIndex(indices);
   geo.computeVertexNormals();
 
-  const glassMat = new THREE.MeshStandardMaterial({
-    color: spec.glassColor,
-    map: mats.facadeTex,
-    metalness: 0.76,
-    roughness: 0.14,
-    emissive: spec.neonA,
-    emissiveIntensity: 0.26,
+  const ft = mats.buildFacade(spec.index + 1);
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    map: ft.map,
+    emissive: 0xffffff,
+    emissiveMap: ft.emis,
+    emissiveIntensity: 0.82,
+    roughness: 1.0,
+    metalness: 1.0,
+    roughnessMap: ft.rough,
+    metalnessMap: ft.metal,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.06,
+    envMapIntensity: 1.9,
+    fog: false,
   });
   const body = new THREE.Mesh(geo, glassMat);
   g.add(body);
 
-  // Anéis arquitetônicos neon acompanhando o formato ondulado único da torre
-  const neonMatA = new THREE.MeshBasicMaterial({ color: spec.neonA, toneMapped: false });
-  const neonMatB = new THREE.MeshBasicMaterial({ color: spec.neonB, toneMapped: false });
-  const ringCount = 9;
+  // Fitas de neon arquitetônicas (fog:false = nítidas mesmo de longe) + halo suave aditivo
+  const neonMatA = new THREE.MeshBasicMaterial({ color: spec.neonA, toneMapped: false, fog: false });
+  const neonMatB = new THREE.MeshBasicMaterial({ color: spec.neonB, toneMapped: false, fog: false });
+  const haloA = new THREE.MeshBasicMaterial({ color: spec.neonA, toneMapped: false, fog: false, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false });
+  const haloB = new THREE.MeshBasicMaterial({ color: spec.neonB, toneMapped: false, fog: false, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false });
+  const surf = (t, ang, extra) => {
+    const off = towerCenterOffset(spec.style, t);
+    const r = towerRadius(spec.style, t, ang, spec.baseR) + extra;
+    return new THREE.Vector3(off.dx + Math.cos(ang) * r, lerp(yStart, yEnd, t), off.dz + Math.sin(ang) * r);
+  };
+  const addTube = (pts, radius, mat, halo, closed = false, seg = 48) => {
+    const curve = new THREE.CatmullRomCurve3(pts, closed);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, seg, radius, 6, closed), mat));
+    if (halo) g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, seg, radius * 2.6, 6, closed), halo));
+  };
+  const ringCount = 14;
   for (let i = 0; i <= ringCount; i++) {
     const t = i / ringCount;
-    const y = lerp(yStart + 4, yEnd - 4, t);
-    const off = towerCenterOffset(spec.style, t);
+    const tt = clamp((lerp(yStart + 3, yEnd - 3, t) - yStart) / (yEnd - yStart), 0, 1);
     const pts = [];
-    for (let ia = 0; ia <= 32; ia++) {
-      const ang = (ia / 32) * Math.PI * 2;
-      const r = towerRadius(spec.style, t, ang, spec.baseR) + 0.45;
-      pts.push(new THREE.Vector3(off.dx + Math.cos(ang) * r, y, off.dz + Math.sin(ang) * r));
-    }
-    const curve = new THREE.CatmullRomCurve3(pts, true);
-    const tube = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, 36, i % 3 === 0 ? 0.48 : 0.28, 5, true),
-      i % 2 === 0 ? neonMatA : neonMatB
-    );
-    g.add(tube);
+    for (let ia = 0; ia <= 48; ia++) pts.push(surf(tt, (ia / 48) * Math.PI * 2, 0.5));
+    const major = i % 3 === 0;
+    addTube(pts, major ? 0.42 : 0.22, i % 2 === 0 ? neonMatA : neonMatB, i % 2 === 0 ? haloA : haloB, true, 56);
   }
+  const helix = spec.style === 'helix' || spec.style === 'diamond' || spec.style === 'crescent';
+  const spines = spec.style === 'lotus' ? 6 : spec.style === 'tripleWave' ? 8 : 4;
+  const twist = helix ? Math.PI * (spec.style === 'diamond' ? 1.6 : 1.1) : spec.style === 'teardrop' ? Math.PI * 0.5 : 0;
+  for (let k = 0; k < spines; k++) {
+    const a0 = (k / spines) * Math.PI * 2 + Math.PI / spines;
+    const pts = [];
+    for (let j = 0; j <= 40; j++) {
+      const t = j / 40;
+      pts.push(surf(t, a0 + twist * t + (spec.style === 'tripleWave' ? Math.sin(t * Math.PI * 3) * 0.12 : 0), 0.55));
+    }
+    addTube(pts, 0.34, k % 2 === 0 ? neonMatB : neonMatA, k % 2 === 0 ? haloB : haloA, false, 60);
+  }
+  // aletas estruturais champagne-gold salientes
+  const finMat = new THREE.MeshStandardMaterial({ color: 0xd9bd7c, metalness: 0.92, roughness: 0.26, fog: false });
+  const upAxis = new THREE.Vector3(0, 1, 0);
+  const finCount = spec.style === 'lotus' ? 6 : spec.style === 'hourglass' ? 4 : 5;
+  for (let k = 0; k < finCount; k++) {
+    const a0 = (k / finCount) * Math.PI * 2 + 0.3;
+    for (let j = 0; j < 30; j++) {
+      const t0 = j / 30, t1 = (j + 1) / 30;
+      const aa0 = a0 + twist * 0.35 * t0, aa1 = a0 + twist * 0.35 * t1;
+      const p0 = surf(t0, aa0, 0.8), p1 = surf(t1, aa1, 0.8);
+      const len = p0.distanceTo(p1);
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.5, len + 0.15, 1.9), finMat);
+      fin.position.copy(p0).add(p1).multiplyScalar(0.5);
+      const dir = p1.clone().sub(p0).normalize();
+      fin.quaternion.setFromUnitVectors(upAxis, dir);
+      const mid = (aa0 + aa1) * 0.5;
+      fin.rotateY(Math.PI / 2 - mid);
+      g.add(fin);
+    }
+  }
+  // terraços suspensos em balanço com guarda-corpo de vidro luminoso
+  const terrYs = [0.36 + (spec.index % 3) * 0.05, 0.68 + (spec.index % 2) * 0.06];
+  const railGlow = new THREE.MeshStandardMaterial({ color: 0x9fe8ff, metalness: 0.2, roughness: 0.08, transparent: true, opacity: 0.38, emissive: spec.neonB, emissiveIntensity: 0.55, side: THREE.DoubleSide, fog: false });
+  const slabMat = new THREE.MeshStandardMaterial({ color: 0xcdbf9c, metalness: 0.7, roughness: 0.3, fog: false });
+  for (const tv of terrYs) {
+    const y = lerp(yStart, yEnd, tv);
+    const off = towerCenterOffset(spec.style, tv);
+    let rr = 0;
+    for (let ia = 0; ia < 16; ia++) rr += towerRadius(spec.style, tv, (ia / 16) * Math.PI * 2, spec.baseR);
+    rr /= 16;
+    const slab = new THREE.Mesh(new THREE.CylinderGeometry(rr + 4.6, rr + 3.8, 1.1, 48), slabMat);
+    slab.position.set(off.dx, y, off.dz);
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(rr + 4.4, rr + 4.4, 1.5, 48, 1, true), railGlow);
+    rail.position.set(off.dx, y + 1.3, off.dz);
+    const edge = new THREE.Mesh(new THREE.TorusGeometry(rr + 4.5, 0.2, 6, 56), neonMatA);
+    edge.rotation.x = Math.PI / 2; edge.position.set(off.dx, y + 0.58, off.dz);
+    g.add(slab, rail, edge);
+  }
+  // uplighting quente na base sobre a plataforma
+  const upTex = canvasTex(128, 128, (c, w, h) => {
+    const rg = c.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2);
+    rg.addColorStop(0, 'rgba(255,214,130,0.85)'); rg.addColorStop(0.45, 'rgba(255,190,100,0.35)'); rg.addColorStop(1, 'rgba(255,180,90,0)');
+    c.fillStyle = rg; c.fillRect(0, 0, w, h);
+  }, { clamp: true });
+  const up = new THREE.Mesh(new THREE.CircleGeometry(spec.baseR + 14, 40), new THREE.MeshBasicMaterial({ map: upTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }));
+  up.rotation.x = -Math.PI / 2; up.position.y = 0.12;
+  g.add(up);
 
   // Coroa escultural da cobertura + laje do heliponto
   const crownRing = new THREE.Mesh(new THREE.TorusGeometry(spec.penthouseR + 0.6, 0.7, 8, 36), mats.goldPolished);
@@ -558,7 +742,7 @@ function buildTowerExterior(spec, mats) {
     sr.position.y = 22 + k * (spec.spireH * 0.22);
     spireGroup.add(sr);
   }
-  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.95, 10, 10), new THREE.MeshBasicMaterial({ color: 0xff2244, toneMapped: false }));
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.95, 10, 10), new THREE.MeshBasicMaterial({ color: 0xff2244, toneMapped: false, fog: false }));
   beacon.position.y = 18 + spec.spireH + 0.6;
   spireGroup.add(spireBase, spireMid, spireTip, beacon);
   g.add(spireGroup);
