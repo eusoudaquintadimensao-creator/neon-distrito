@@ -215,7 +215,7 @@ function createSharedMaterials() {
   // noturno e da cidade, montantes finos champagne-gold/cromo escuro, lajes de andar, e janelas de interiores de
   // luxo acesas de forma variada (âmbar quente, ciano frio), com cortinas, persianas e silhuetas de móveis.
   // A maioria dos painéis é vidro escuro refletivo (não mosaico de cores), como um arranha-céu de luxo real.
-  const FW = 1024, FH = 2048, COLS = 14, ROWS = 40;
+  const FW = 512, FH = 1024, COLS = 14, ROWS = 40;
   const cw = FW / COLS, ch = FH / ROWS;
   const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
   const texCache = new Map();
@@ -2090,9 +2090,16 @@ export class Torres2088 {
     return false;
   }
 
-  update(dt, t) {
+  update(dt, t, camera) {
     this._t = t || (this._t + dt);
     const p = this.G.player;
+    const cp = (camera && camera.position) || p;
+    if (cp) {
+      for (let i = 0; i < this.towers.length; i++) {
+        const tw = this.towers[i];
+        if (tw.lobby && tw.lobby.group) tw.lobby.group.visible = Math.hypot(cp.x - tw.spec.x, cp.z - tw.spec.z) < 240;
+      }
+    }
 
     // Animação dos rotores das 6 hélices, lustres de ouro, esculturas e faróis das antenas
     for (let i = 0; i < this.towers.length; i++) {
