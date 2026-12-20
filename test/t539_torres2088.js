@@ -263,6 +263,8 @@ function startServer() {
     await sleep(500);
     await page.evaluate(() => { const b = document.querySelector('#phBody .apps [data-p="torres2088"]'); b.scrollIntoView({ block: 'nearest' }); });
     await page.click('#phBody .apps [data-p="torres2088"]');
+    await sleep(600);
+    await page.evaluate(() => { const pz = document.querySelector('#t544Panel .t544Plaza'); if (pz) pz.click(); }); // t544: o app abre o painel; a Praça fica no painel
     await sleep(1500);
     const after = await page.evaluate(() => {
       const m = MBD.nov().get('torres2088'); const G = m.G; const p = G.player;
