@@ -1580,18 +1580,12 @@ export class Torres2088 {
         '.t88-hbtn:active{background:rgba(0,240,255,.32);}',
         'body.touch .t88-heli{left:10px;bottom:14px;gap:5px;max-width:48vw;}',
         'body.touch .t88-hbtn{min-height:34px;padding:7px 8px;font-size:11.5px;}',
-        'body.touch.t88-flying #stick,body.touch.t88-flying #stickZone,body.touch.t88-flying #btns,body.t88-flying #prancha517,body.t88-flying #t88TpBtn{display:none!important;}',
+        'body.touch.t88-flying #stick,body.touch.t88-flying #stickZone,body.touch.t88-flying #btns,body.t88-flying #prancha517}',
         '.t88-rstick{position:fixed;right:18px;bottom:18px;width:124px;height:124px;border-radius:50%;z-index:881;pointer-events:auto;touch-action:none;background:radial-gradient(circle at 50% 42%,rgba(22,36,60,.26),rgba(8,14,26,.30));border:2px solid rgba(255,255,255,.38);box-shadow:0 0 14px rgba(0,240,255,.28);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);user-select:none;-webkit-user-select:none;}',
         '.t88-rstick[hidden]{display:none!important;}',
         '.t88-rknob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:radial-gradient(circle at 35% 32%,rgba(255,246,214,.85),rgba(255,209,102,.6) 45%,rgba(92,60,14,.55) 100%);border:2px solid rgba(255,255,255,.7);pointer-events:none;}',
         '.t88-rlbl{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);white-space:nowrap;color:#eaf8ff;font:700 10.5px/1 system-ui,sans-serif;text-shadow:0 1px 3px #000;pointer-events:none;}',
         '@media(max-height:440px){.t88-rstick{width:100px;height:100px;right:14px;bottom:12px}.t88-rknob{width:44px;height:44px;margin:-22px 0 0 -22px}}',
-        '.t88-tp{position:fixed;z-index:46;pointer-events:auto;touch-action:manipulation;display:flex;align-items:center;gap:6px;min-height:42px;padding:8px 14px;border-radius:999px;border:2px solid #ffd166;background:linear-gradient(160deg,rgba(12,20,40,.94),rgba(20,34,64,.92));color:#ffe9a8;font:800 14px/1.1 system-ui,sans-serif;letter-spacing:.2px;white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 0 0 1.5px rgba(0,240,255,.55),0 0 16px rgba(0,240,255,.55),0 6px 20px rgba(0,0,0,.55);text-shadow:0 1px 3px rgba(0,0,0,.8);animation:t88tpPulse 2.4s ease-in-out infinite;}',
-        '.t88-tp:hover,.t88-tp:active{background:linear-gradient(160deg,rgba(40,32,12,.96),rgba(20,40,70,.94));color:#fff6d6;transform:scale(1.03);}',
-        '.t88-tp[hidden]{display:none!important;}',
-        '@keyframes t88tpPulse{0%,100%{box-shadow:0 0 0 1.5px rgba(0,240,255,.55),0 0 14px rgba(0,240,255,.45),0 6px 20px rgba(0,0,0,.55);}50%{box-shadow:0 0 0 2px rgba(0,240,255,.85),0 0 24px rgba(0,240,255,.8),0 6px 20px rgba(0,0,0,.55);}}',
-        'body.touch .t88-tp{min-height:40px;padding:8px 12px;font-size:13px;}',
-        'body.tpHide .t88-tp,body.lojaOpen .t88-tp,body.pintOpen .t88-tp{display:none!important;}',
       ].join('');
       document.head.appendChild(st);
     }
@@ -1682,77 +1676,50 @@ export class Torres2088 {
     for (const ev of ['touchstart', 'mousedown', 'click']) this.rStick.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
     document.body.appendChild(this.rStick);
 
-    // Botão de teletransporte 1 clique para as 8 Torres 2088 (HUD, lado esquerdo)
-    this.tpBtn = makeEl('button', 't88-tp', '🏙️ 8 Torres 2088');
-    this.tpBtn.id = 't88TpBtn';
-    this.tpBtn.type = 'button';
-    this.tpBtn.title = 'Teletransportar para a entrada das 8 Torres 2088';
-    this.tpBtn.setAttribute('aria-label', 'Teletransportar para as 8 Torres 2088');
-    const tpStop = (e) => { e.stopPropagation(); };
-    for (const ev of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'dblclick']) {
-      this.tpBtn.addEventListener(ev, tpStop, { passive: true });
-    }
-    this.tpBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      e.preventDefault();
-      const now = performance.now();
-      if (this._tpLast && now - this._tpLast < 600) return;
-      this._tpLast = now;
-      this.teleportToOceanPlaza();
-      try { this.tpBtn.blur(); } catch { }
-    });
-    document.body.appendChild(this.tpBtn);
-    this._placeTpBtn();
-    window.addEventListener('resize', () => this._placeTpBtn());
-    window.addEventListener('orientationchange', () => setTimeout(() => this._placeTpBtn(), 250));
-    this._tpTimer = setInterval(() => { try { this._placeTpBtn(); } catch { } }, 500);
+    // Teletransporte para as 8 Torres 2088: botão dentro do celular do jogo (sem botão solto no HUD)
+    this._hookPhone();
   }
 
-  // Posiciona o botão sem cobrir minimapa, barra superior, botões do olho nem Correr/Prancha
-  _placeTpBtn() {
-    const b = this.tpBtn;
-    if (!b) return;
-    const G = this.G;
-    const startEl = document.getElementById('start');
-    const startVisible = !!(startEl && !startEl.hidden && getComputedStyle(startEl).display !== 'none');
-    const show = !startVisible && !(G && G.started === false);
-    if (b.hidden === show) b.hidden = !show;
-    if (!show) return;
-    const W = window.innerWidth, H = window.innerHeight;
-    const rectOf = (id) => {
-      const el = document.getElementById(id);
-      if (!el || el.hidden) return null;
-      const r = el.getBoundingClientRect();
-      return r.width > 4 && r.height > 4 ? r : null;
-    };
-    const mr = rectOf('mapw');
-    const er = rectOf('bEye3') || rectOf('bEye2') || rectOf('bClean');
-    const bw = b.offsetWidth || 150, bh = b.offsetHeight || 42;
-    let left = 12, top = 124;
-    if (mr && mr.top > H * 0.45) {
-      // Desktop: minimapa embaixo à esquerda → botão logo acima do minimapa
-      left = mr.left;
-      top = mr.top - bh - 10;
-    } else if (mr) {
-      // Toque: minimapa no alto à esquerda
-      if (W > H && H < 560) {
-        // Celular deitado: à direita do minimapa/olhos, no alto (abaixo fica o analógico)
-        left = Math.max(mr.right, er ? er.right : 0) + 10;
-        top = mr.top + 2;
-      } else {
-        // Celular em pé: logo abaixo do minimapa, acima do analógico
-        left = Math.max(8, mr.left);
-        top = mr.bottom + 10;
-      }
-    } else if (er) {
-      left = 8;
-      top = er.bottom + 10;
+  // Adiciona o app "🏙️ 8 Torres 2088" na tela inicial do celular do jogo
+  _hookPhone() {
+    const ui = this.G && this.G.ui;
+    if (!ui || !ui.phoneHome) {
+      // UI do celular ainda não pronta: tenta de novo por alguns segundos
+      this._phoneTries = (this._phoneTries || 0) + 1;
+      if (this._phoneTries < 40) setTimeout(() => this._hookPhone(), 500);
+      return;
     }
-    left = clamp(left, 6, Math.max(6, W - bw - 6));
-    top = clamp(top, 6, Math.max(6, H - bh - 6));
-    const ls = Math.round(left) + 'px', ts = Math.round(top) + 'px';
-    if (b.style.left !== ls) b.style.left = ls;
-    if (b.style.top !== ts) b.style.top = ts;
+    if (ui._t88PhoneHooked) { this._addPhoneApp(); return; }
+    ui._t88PhoneHooked = true;
+    const self = this;
+    const origHome = ui.phoneHome.bind(ui);
+    ui.phoneHome = () => { origHome(); self._addPhoneApp(); };
+    const ph = document.getElementById('phone');
+    if (ph && !ph.hidden && document.querySelector('#phBody .apps')) this._addPhoneApp();
+  }
+
+  _addPhoneApp() {
+    const apps = document.querySelector('#phBody .apps');
+    if (!apps || apps.querySelector('[data-p="torres2088"]')) return;
+    const btn = makeEl('button', 'app');
+    btn.type = 'button';
+    btn.dataset.p = 'torres2088';
+    btn.id = 't88PhoneBtn';
+    btn.title = 'Teletransportar para a entrada das 8 Torres 2088';
+    btn.setAttribute('aria-label', '8 Torres 2088: teletransportar para a praça das 8 torres');
+    const ic = makeEl('i', null, '🏙️');
+    ic.style.background = 'linear-gradient(135deg,#ffd166,#00c8e0)';
+    ic.style.border = '1.5px solid #ffd166';
+    ic.style.boxSizing = 'border-box';
+    btn.appendChild(ic);
+    btn.appendChild(document.createTextNode('8 Torres 2088'));
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const ui = this.G && this.G.ui;
+      try { if (ui && ui.closePhone) ui.closePhone(); } catch { }
+      this.teleportToOceanPlaza();
+    });
+    apps.appendChild(btn);
   }
 
   // Teleporte 1 clique: praça de entrada à beira-mar, de frente para as 8 torres

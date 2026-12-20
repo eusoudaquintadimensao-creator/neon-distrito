@@ -234,6 +234,47 @@ function startServer() {
     // Limpar override
     await page.evaluate(() => { MBD.nov().get('torres2088').G.camOverride = null; });
 
+    // t541c: botão de teletransporte das 8 Torres agora fica DENTRO do celular do jogo (não solto no HUD)
+    const floating = await page.evaluate(() => {
+      const hud = Array.from(document.querySelectorAll('#t88TpBtn, .t88-tp, button')).filter(b => !b.closest('#phone') && /8 Torres 2088/.test(b.textContent || '') && !b.closest('#phBody'));
+      return { byId: !!document.getElementById('t88TpBtn'), byClass: document.querySelectorAll('.t88-tp').length, outside: hud.length };
+    });
+    ok(!floating.byId && floating.byClass === 0 && floating.outside === 0, 'celular: nenhum botão flutuante "8 Torres 2088" solto na tela principal (' + JSON.stringify(floating) + ')');
+
+    await page.evaluate(() => { MBD.nov().get('torres2088').G.camOverride = null; MBD.nov().G.ui.openPhone(); });
+    await sleep(600);
+    const phoneBtn = await page.evaluate(() => {
+      const ph = document.getElementById('phone');
+      const b = document.querySelector('#phBody .apps [data-p="torres2088"]');
+      if (!b) return { open: !ph.hidden, found: false };
+      b.scrollIntoView({ block: 'nearest' });
+      const r = b.getBoundingClientRect();
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { open: !ph.hidden, found: true, inPhone: ph.contains(b), text: (b.textContent || '').trim(), visible: r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < innerHeight, hit: !!(top && (top === b || b.contains(top))), count: document.querySelectorAll('#phBody [data-p="torres2088"]').length };
+    });
+    ok(phoneBtn.open && phoneBtn.found && phoneBtn.inPhone && /8 Torres 2088/.test(phoneBtn.text) && phoneBtn.visible && phoneBtn.hit && phoneBtn.count === 1, 'celular: botão "8 Torres 2088" aparece dentro do celular do jogo (' + JSON.stringify(phoneBtn) + ')');
+    fs.mkdirSync('/workspace/neon-2088-shots', { recursive: true });
+    await page.screenshot({ path: '/workspace/neon-2088-shots/10_botao_8_torres_celular.png' });
+
+    await page.evaluate(() => { const G = MBD.nov().G; G.ui.closePhone(); const m = MBD.nov().get('torres2088'); if (m.heli.active) m.exitHelicopter(true); m.activeTower = null; m.deck = 'ground'; m.elev.riding = false; const p = G.player; if (p.vehicle && G.leaveCar) G.leaveCar(true); p.x = 312; p.z = -150; p.y = 0.16; p.vx = p.vy = p.vz = 0; });
+    await sleep(400);
+    const before = await page.evaluate(() => { const p = MBD.nov().get('torres2088').G.player; return { x: p.x, z: p.z }; });
+    await page.evaluate(() => { MBD.nov().G.ui.openPhone(); });
+    await sleep(500);
+    await page.evaluate(() => { const b = document.querySelector('#phBody .apps [data-p="torres2088"]'); b.scrollIntoView({ block: 'nearest' }); });
+    await page.click('#phBody .apps [data-p="torres2088"]');
+    await sleep(1500);
+    const after = await page.evaluate(() => {
+      const m = MBD.nov().get('torres2088'); const G = m.G; const p = G.player;
+      const floating = !!document.getElementById('t88TpBtn') || document.querySelectorAll('.t88-tp').length > 0;
+      return { x: p.x, z: p.z, y: p.y, h: p.h, camYaw: G.camYaw, camPitch: G.camPitch, phoneHidden: document.getElementById('phone').hidden, paused: !!G.paused, towers: m.towers.length, floating };
+    });
+    ok(Math.hypot(before.x - 312, before.z + 150) < 3, 'celular: jogador volta ao ponto inicial antes do teleporte (' + JSON.stringify(before) + ')');
+    ok(Math.abs(after.x + 341) < 1.5 && Math.abs(after.z + 728) < 1.5 && Math.abs(after.h - Math.PI) < 0.05 && Math.abs(after.camYaw - Math.PI) < 0.05, 'celular: clicar em "8 Torres 2088" teleporta para a praça das 8 Torres olhando para os arranha-céus (' + JSON.stringify(after) + ')');
+    ok(after.phoneHidden && !after.paused && after.towers === 8 && !after.floating, 'celular: celular fecha, jogo despausado, 8 torres preservadas e sem botão flutuante (' + JSON.stringify({ phoneHidden: after.phoneHidden, paused: after.paused, towers: after.towers, floating: after.floating }) + ')');
+    await sleep(2500);
+    await page.screenshot({ path: path.join(SHOTS, '05_celular_teleporte_8_torres.png') });
+
     ok(errs.length === 0, 'zero erros de console/WebGL/JS (' + errs.length + '): ' + errs.join(' | '));
   } finally {
     await b.close();
