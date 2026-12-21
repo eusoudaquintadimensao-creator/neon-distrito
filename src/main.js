@@ -72,9 +72,11 @@ import { flyCam } from './flyover.js';
 
 const SAVE_KEY = 'nd-save-v1';
 const $ = (id) => document.getElementById(id);
+const IS_SKY2088 = new URLSearchParams(location.search).get('origem') === 'sky2088';
 const touch = DEVICE.touch;
 if (touch) document.body.classList.add('touch');
-initInstall({ toast: (t) => G.ui ? G.ui.toast(t, 4000) : null, onUpdate: () => { G.updReady = true; G.solaraNote && G.solaraNote('✨ Saiu uma versão nova do Neon Distrito! Seu progresso fica salvo.', { ms: 9000, btn: '🔄 Atualizar agora', onBtn: () => { try { G.persist && G.persist(); } catch (_) { } location.reload(); } }); } });
+if (IS_SKY2088) document.body.classList.add('sky2088');
+initInstall({ toast: (t) => G.ui ? G.ui.toast(t, 4000) : null, onUpdate: () => { G.updReady = true; G.solaraNote && G.solaraNote('✨ Saiu uma versão nova do ' + (IS_SKY2088 ? 'Solara Sky 2088' : 'Neon Distrito') + '! Seu progresso fica salvo.', { ms: 9000, btn: '🔄 Atualizar agora', onBtn: () => { try { G.persist && G.persist(); } catch (_) { } location.reload(); } }); } });
 const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 
 // ---------------- progresso salvo
@@ -203,7 +205,9 @@ async function boot() {
   G.renderer = renderer; G.world = buildWorld(scene, Q); mark('world'); G.palms = new PalmBreak(G, scene, G.world); G.helipad = buildHelipad(scene, Q); G.breaks = new Breakables(G, scene, G.world); G.track = new Track(scene, Q); mark('palms/heli/breaks/track'); G.Q = G.Q || Q; G.home = new Home(G);
   G.life = buildLife(G); G.birds = new Birds(G); G.gifts = new Gifts(G); mark('home/life/birds/gifts');
   status('Acendendo o neon…'); await nextFrame(); mark('frame2');
-  G.env = createEnv(scene, renderer, Q); mark('createEnv'); G.env.setTime(save.hour); G.env.weather = save.weather; G.env.cloud = save.weather === 'chuva' ? 0.85 : 0.25; G.env.rain = save.weather === 'chuva' ? 1 : 0;
+  G.env = createEnv(scene, renderer, Q); mark('createEnv');
+  if (IS_SKY2088) { G.env.setTime(17.5); G.env.setWeather('sol'); G.env.cloud = 0.22; G.env.rain = 0; G.env.wet = 0; G.env.night = 0; }
+  else { G.env.setTime(save.hour); G.env.weather = save.weather; G.env.cloud = save.weather === 'chuva' ? 0.85 : 0.25; G.env.rain = save.weather === 'chuva' ? 1 : 0; }
   mark('env'); setupComposer(); mark('composer');
   status('Chamando os moradores…'); await nextFrame();
   G.wardrobe = new Wardrobe(G); setLookSource((id) => G.wardrobe.look(id)); // roupas e trajes salvos por personagem (t408/t410)
@@ -248,6 +252,8 @@ async function boot() {
   $('play').disabled = false; $('play').textContent = '▶  JOGAR'; $('raceBtn').disabled = false;
   if (BOOT && BOOT.handoff) { G.flyT = BOOT.t; BOOT.handoff(); } else document.body.classList.add('ldDone', 'menuIn');
   G.story2088 = new Story2088(G);
+  G.isSky2088 = IS_SKY2088;
+  if (IS_SKY2088) { import('./sky2088.js').then(m => { G.sky2088 = new m.Sky2088(G); if (G.started) G.sky2088.onStart(); }).catch(e => console.error('sky2088 load err', e)); }
   G.ready = true; window.MBD_READY = true; G.loadMs = Math.round(performance.now());
   if (canResume()) setTimeout(() => G.resumeGame(), 30);
   // depois de pronto: personagens que conversam (modelo 3D carregado sob demanda)
@@ -258,7 +264,7 @@ async function boot() {
 {
   const qp = new URLSearchParams(location.search).get('personagem');
   if (qp) {
-    const mapped = AVATARS[qp] ? qp : AVATARS['sky_' + qp] ? 'sky_' + qp : null;
+    const mapped = IS_SKY2088 ? (AVATARS['sky_' + qp] ? 'sky_' + qp : AVATARS[qp] ? qp : null) : (AVATARS[qp] ? qp : AVATARS['sky_' + qp] ? 'sky_' + qp : null);
     if (mapped) { save.avatar = mapped; persist(); }
   }
 }
@@ -1074,7 +1080,7 @@ function step(dt) {
   G._hudT = (G._hudT || 0) - dt; if (G._hudT <= 0) { G._hudT = 0.5; const h = $('hud'); if (G.started && !G.paused && !G.garageOpen && !G.raceMenu && !G.homeIntro && h) { let fixed = 0; if (h.classList.contains('ghide')) { h.classList.remove('ghide'); fixed++; } if (h.hidden) { h.hidden = false; fixed++; } if (document.body.classList.contains('cine')) { document.body.classList.remove('cine'); fixed++; } if (fixed) G.hudFixes = (G.hudFixes || 0) + fixed; } }
   G.rivals.update(dt, t, G.missions.active && G.missions.active.race && G.missions.active.race.rivals ? G.missions.active : null);
   G.crowd.quiet = !!G.talk.cur; G.talk.update(dt, t, camera); G.powers.update(dt, t); G.jet.update(dt, t); G.home.update(dt, t, G.env.night, camera);
-  G.missions.update(dt, t); if (G.story2088) G.story2088.update(dt);
+  G.missions.update(dt, t); if (G.story2088) G.story2088.update(dt); if (G.sky2088) G.sky2088.update(dt);
   G.race.update(dt, t);
   updateCamera(dt);
   const K = G.env.update(dt, t, camera.position);
@@ -1228,7 +1234,8 @@ $('play').onclick = () => {
   try { if (!history.state || !history.state.jogo) history.pushState({ jogo: 1 }, ''); } catch (e) { }
   G.audio.init(); $('start').hidden = true; $('hud').hidden = false; G.started = true; G.ui.resize(); resize();
   // t543: o recado "Oi, eu sou a Solara! Se precisar sair do jogo, é só arrastar para cima." não aparece mais ao entrar; para sair há o botão "Sair" (src/sair543.js)
-  if (!G.resuming) solaraNote('Bem-vindo(a) ao <b>Neon Distrito</b>! 🌃 Ande até um carro e aperte <b>' + (touch ? '🚗' : 'E') + '</b>.'); // t437: era um aviso solto no meio da tela
+  if (IS_SKY2088) { if (!G.resuming) solaraNote('Bem-vindo(a) ao <b>Solara Sky 2088</b>! ✈️ Pilote o <b>Brisa H1</b> e o <b>Baía Anfíbia A1</b>, ou entre em um carro com <b>' + (touch ? '🚗' : 'E') + '</b>.'); if (G.sky2088) G.sky2088.onStart(); }
+  else if (!G.resuming) solaraNote('Bem-vindo(a) ao <b>Neon Distrito</b>! 🌃 Ande até um carro e aperte <b>' + (touch ? '🚗' : 'E') + '</b>.'); // t437: era um aviso solto no meio da tela
   if (!save.done && !G.resuming) solaraNote('Dica: siga os ícones no mapa — 📦 entregas, 🏁 corridas, 📸 fotos e 🚕 táxi. Ninguém se machuca aqui!');
   last = performance.now();
 };
@@ -1272,7 +1279,7 @@ window.MBD = {
   leaveCar: (s) => G.leaveCar(s), drive: () => DriveUI, respawnFade, onActTap, enterNearest, MOTOR, input,
   jetRace: () => G.jetRace, rec: () => G.rec, lighten: () => lightenLive(), persist: () => persist(), get flags() { return { started: !!G.started, resumed: !!G.resumed, lightened: !!G.lightened, pauseOpen: !!G.pauseOpen, ctxLost: G.ctxLost || 0 }; }, // t433
   perf: () => ({ hd: G.hd && G.hd.state, q: Q.level, detected: qDetected, autoQ: save.autoQ || null, pr: +pr.toFixed(2), prMax: Q.prMax, p90: +adP90.toFixed(1), adUpWait, fps: +fps.toFixed(1), shadows: renderer.shadowMap.enabled, bloom: !!bloom, ao: !!(FX.ao && FX.ao.enabled), smaa: !!(FX.smaa && FX.smaa.enabled), fxErr: FX.err, mem: navigator.deviceMemory || null, cores: navigator.hardwareConcurrency || null }), // t432
-  avatar: (id) => G.setAvatar(id), power: () => G.powers.trigger(), powers: () => G.powers, talk: () => G.talk, heli: () => G.heli, helis: () => G.helis, input,
+  avatar: (id) => G.setAvatar(id), power: () => G.powers.trigger(), powers: () => G.powers, talk: () => G.talk, heli: () => G.heli, helis: () => G.helis, sky2088: () => (G.sky2088 ? G.sky2088.status() : null), isSky2088: IS_SKY2088, input,
 };
 G.teleport = (x, z, h) => window.MBD.teleport(x, z, h); /* t476 */
 

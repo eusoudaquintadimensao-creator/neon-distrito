@@ -1,7 +1,19 @@
 // t436: Solara apresenta o jogo na tela de carregamento. O áudio (Kokoro, local e gratuito) só é baixado quando o jogador toca.
 (function () {
+  var isSky = /[?&]origem=sky2088(?:&|$)/.test(location.search);
+  if (isSky) {
+    document.title = 'SOLARA SKY 2088 — Miami Beach do Futuro';
+    var lt = document.querySelector('#loader .ldTitle'); if (lt) lt.textContent = 'SOLARA SKY 2088';
+    var t1 = document.querySelector('#start .logo .t1'); if (t1) t1.textContent = 'SOLARA SKY';
+    var t2 = document.querySelector('#start .logo .t2'); if (t2) t2.textContent = '2088';
+    var t3 = document.querySelector('#start .logo .t3'); if (t3) t3.textContent = 'Miami Beach · pôr do sol · céu e mar · sem violência';
+  }
   var el = document.getElementById('ldSol'); if (!el) return;
-  var TX = {
+  var TX = isSky ? {
+    pt: ['Oi! Eu sou a Solara', 'Bem-vindo(a) ao Solara Sky 2088! Pilote o helicóptero Brisa H1 e o hidroavião Baía Anfíbia A1 sobre Miami Beach e a Ponte do Mar, ou desça para dirigir pelas avenidas. Sem violência.', '🔊 Toque para ouvir como jogar'],
+    en: ["Hi! I'm Solara", 'Welcome to Solara Sky 2088! Fly the Brisa H1 helicopter and Baía Anfíbia A1 seaplane over Miami Beach and Ponte do Mar, or drive through the city avenues. No violence.', '🔊 Tap to hear how to play'],
+    es: ['¡Hola! Soy Solara', '¡Bienvenido(a) a Solara Sky 2088! Pilota el helicóptero Brisa H1 y el hidroavión Baía Anfíbia A1 sobre Miami Beach y Ponte do Mar, o conduce por las avenidas. Sin violencia.', '🔊 Toca para escuchar cómo jugar']
+  } : {
     pt: ['Oi! Eu sou a Solara', 'Bem-vindo(a) ao Neon Distrito! Ande pela cidade de neon, entre nos carros, barcos e jet skis, e siga o mapa para entregas, fotos e corridas. Sem violência.', '🔊 Toque para ouvir como jogar'],
     en: ["Hi! I'm Solara", 'Welcome to Neon District! Walk around the neon city, hop into cars, boats and jet skis, and follow the map for deliveries, photos and races. No violence.', '🔊 Tap to hear how to play'],
     es: ['¡Hola! Soy Solara', '¡Bienvenido(a) a Neon Distrito! Recorre la ciudad de neón, sube a autos, lanchas y motos de agua, y sigue el mapa para entregas, fotos y carreras. Sin violencia.', '🔊 Toca para escuchar cómo jugar']
