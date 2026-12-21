@@ -162,7 +162,9 @@ export class BeachLife {
       if (f.kind === 'lie' || (f.kind === 'surf' && f.st === 'paddle')) { const s = f.kind === 'surf' ? Math.sin(f.ph * 2) : 0; pose.armL = -2.6 + s * 0.6; pose.armR = -2.6 - s * 0.6; if (f.kind === 'lie') { pose.armL = 0.25; pose.armR = -0.25; } }
       if (f.kind === 'kiter') { pose.armR = -2.3; pose.armL = -2.0; }
       _e.set(pose.lie ? -Math.PI / 2 : pose.lean + lean, f.h + (f.kind === 'surf' && f.st === 'ride' ? Math.PI / 2 : 0), 0, 'YXZ'); _q.setFromEuler(_e);
-      _p.set(f.x, y + (pose.lie ? 0.14 : pose.yOff), f.z); _s.setScalar(f.scale); _b.compose(_p, _q, _s); if (pose.lie) _b.multiply(_m.makeTranslation(0, -0.9, 0));
+      // BP-29: o deslocamento da pose (sentar: yOff -0,45) acompanha a escala — crianças (escala ~0,6) sentadas junto aos castelos de areia
+      // somavam -0,45 m fixos e ficavam com metade do corpo enterrada na areia.
+      _p.set(f.x, y + (pose.lie ? 0.14 : pose.yOff * f.scale), f.z); _s.setScalar(f.scale); _b.compose(_p, _q, _s); if (pose.lie) _b.multiply(_m.makeTranslation(0, -0.9, 0));
       this.torso.setMatrixAt(f.i, _b); this.head.setMatrixAt(f.i, _b); this.hair.setMatrixAt(f.i, _b);
       for (const [k, sx, ang] of [[0, -0.1, pose.legL], [1, 0.1, pose.legR]]) { _m.makeRotationX(ang).setPosition(sx, 0.93, 0); this.legs.setMatrixAt(f.i * 2 + k, _m.premultiply(_b)); }
       for (const [k, sx, ang] of [[0, -0.27, pose.armL], [1, 0.27, pose.armR]]) { _m.makeRotationX(ang).setPosition(sx, 1.49, 0); this.arms.setMatrixAt(f.i * 2 + k, _m.premultiply(_b)); }

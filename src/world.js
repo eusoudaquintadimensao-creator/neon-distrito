@@ -429,8 +429,14 @@ export function buildWorld(scene, Q) {
   sea.box(SERP_ZONE.x1 + 1, -1.5, (MAIN.z1 + SERP_ZONE.z1) / 2, 2, 3, SERP_ZONE.z1 - MAIN.z1 + 4, wallC);
   sea.box(SERP_ZONE.x0 - 1, -1.5, (MAIN.z1 + SERP_ZONE.z1) / 2, 2, 3, SERP_ZONE.z1 - MAIN.z1 + 4, wallC);
   // grade da mureta na baía
-  for (let z = -700; z < 700; z += 3) { sea.box(-259, 0.5, z, 0.12, 1, 0.12, C(0xeeeeee)); sea.box(29, 0.5, z, 0.12, 1, 0.12, C(0xeeeeee)); }
-  sea.box(-259, 1.0, 0, 0.18, 0.08, 1420, C(0xffffff)); sea.box(29, 1.0, 0, 0.18, 0.08, 1360, C(0xffffff));
+  // BP-29: abre passagem na grade onde a pista da Ponte Norte (z=-450) e da Ponte Violeta (z=450) encontra a margem da baía;
+  // fora da largura da ponte (calçadas + guarda-corpo lateral, até RW + 4.8) a grade continua intacta.
+  const gradeGap = RW + 5.2, inBridgeGap = (z) => Math.abs(z + 450) < gradeGap || Math.abs(z - 450) < gradeGap;
+  for (let z = -700; z < 700; z += 3) { if (inBridgeGap(z)) continue; sea.box(-259, 0.5, z, 0.12, 1, 0.12, C(0xeeeeee)); sea.box(29, 0.5, z, 0.12, 1, 0.12, C(0xeeeeee)); }
+  for (const [x, z0, z1] of [[-259, -710, 710], [29, -680, 680]]) {
+    const cuts = [-450 - gradeGap, -450 + gradeGap, 450 - gradeGap, 450 + gradeGap]; let a = z0;
+    for (const [b, nxt] of [[cuts[0], cuts[1]], [cuts[2], cuts[3]], [z1, z1]]) { if (b > a) sea.box(x, 1.0, (a + b) / 2, 0.18, 0.08, b - a, C(0xffffff)); a = nxt; }
+  }
   { const m = new THREE.Mesh(sea.geometry(), M.misc); m.receiveShadow = true; scene.add(m); }
 
   // ---- vias e calçadas
