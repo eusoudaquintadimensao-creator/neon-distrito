@@ -121,6 +121,7 @@ body.clean #st2088Hud,body.tv545on #st2088Hud{display:none!important}
 #st2088Voice[hidden]{display:none!important}
 body.touch #st2088Voice{bottom:calc(env(safe-area-inset-bottom,0px) + 178px)}
 body.touch.land #st2088Voice{bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
+body.mob2088.land #st2088Voice{bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
 body.clean #st2088Voice,body.tv545on #st2088Voice{display:none!important}
 .svAv{position:relative;width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid #ffd66b;flex:none;background:#1a2240}
 .svAv img{width:100%;height:100%;object-fit:cover}
@@ -152,6 +153,25 @@ body.clean #st2088Voice,body.tv545on #st2088Voice{display:none!important}
 .smCardInfo p{margin:3px 0 0;font-size:11.5px;color:#d6e4ff;line-height:1.3}
 .smPill{flex:none;font-size:11px;font-weight:900;padding:5px 10px;border-radius:999px;background:rgba(94,240,255,.2);color:#5ef0ff}
 .smCard.done .smPill{background:rgba(70,220,150,.22);color:#7ff5bd}
+/* Modo História 2088 no celular: cartão do capítulo e narração da Solara compactos; a posição é calculada
+   por _layout() para nunca cobrir #topBar, #topR, #mapw, #eyes, #bClean, analógico #stick, #btns nem avisos da Solara. */
+body.mob2088 #st2088Hud{padding:7px 10px;border-radius:13px;width:min(320px,calc(100vw - 20px))}
+body.mob2088 #st2088Hud .stTop{margin-bottom:3px}
+body.mob2088 #st2088Hud .stHeroes{margin:3px 0}
+body.mob2088 #st2088Hud .stHeroes img{width:24px;height:30px}
+body.mob2088 #st2088Hud .stObj{margin:2px 0 4px;font-size:12px}
+body.mob2088 #st2088Hud .stMeta{margin-bottom:5px}
+body.mob2088 #st2088Hud .stBtns button{min-height:30px}
+body.mob2088 #st2088Voice{bottom:auto;padding:7px 9px;border-radius:14px;gap:8px}
+body.mob2088 #st2088Voice .svAv{width:38px;height:38px}
+body.mob2088 #st2088Voice .svSub{font-size:12px;line-height:1.3}
+body.mob2088 #st2088Voice .svCtl button{min-width:32px;height:32px}
+body.mob2088.land #st2088Hud{width:min(300px,calc(100vw - 20px));padding:6px 9px}
+body.mob2088.land #st2088Hud .stHeroes{display:none}
+body.mob2088.land #st2088Voice{padding:6px 9px}
+body.mob2088.land #st2088Voice .svAv{width:34px;height:34px}
+body.mob2088 #st2088Voice .svSub{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+body.mob2088.land #st2088Voice .svSub{-webkit-line-clamp:3}
 `;
 
 function el(tag, cls, txt) {
@@ -245,6 +265,7 @@ export class Story2088 {
     hud.append(top, this._heroes, this._obj, meta, btns);
     document.body.appendChild(hud);
     this._hud = hud;
+    if (!this._layTimer) this._layTimer = setInterval(() => { try { this._layout(); } catch (_) {} }, 300);
 
     // Solara voice narration subtitle bar
     const vb = el('div'); vb.id = 'st2088Voice'; vb.hidden = true;
@@ -518,6 +539,55 @@ export class Story2088 {
     }
   }
 
+
+  /* Posiciona o cartão do capítulo e a barra de narração em lugares livres (celular em pé/deitado). */
+  _layout() {
+    const hud = this._hud, vb = this._vbar;
+    if (!hud || hud.hidden) return;
+    const touch = document.body.classList.contains('touch') || matchMedia('(pointer:coarse)').matches || innerWidth < 900 || innerHeight < 520;
+    document.body.classList.toggle('mob2088', touch);
+    document.body.classList.toggle('land', innerWidth > innerHeight);
+    if (!touch) {
+      if (hud._lay) { hud.style.left = hud.style.top = hud.style.right = ''; vb.style.left = vb.style.top = vb.style.bottom = vb.style.width = vb.style.maxWidth = vb.style.transform = ''; hud._lay = 0; }
+      return;
+    }
+    hud._lay = 1;
+    const W = innerWidth, H = innerHeight, land = W > H;
+    const sk = W + 'x' + H; if (this._laySize !== sk) { this._laySize = sk; hud._stPos = null; vb._stPos = null; }
+    const vis = (e) => { if (!e || e.hidden) return false; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.08) return false; const r = e.getBoundingClientRect(); return r.width > 3 && r.height > 3 && r.bottom > 0 && r.top < H && r.right > 0 && r.left < W; };
+    const obs = [];
+    for (const sel of ['#topBar', '#topR', '#mapw', '#bClean', '#bEye2', '#bEye3', '#stick', '#btns', '#bPause', '#solaraHi', '.solNote', '#area', '#vida489Hud', '#edgeCol', '#fs544', '#sair543']) {
+      for (const e of document.querySelectorAll(sel)) if (vis(e) && e !== hud && e !== vb && !hud.contains(e) && !vb.contains(e)) obs.push(e.getBoundingClientRect());
+    }
+    const hit = (a, b, m = 4) => a.left < b.right + m && a.right > b.left - m && a.top < b.bottom + m && a.bottom > b.top - m;
+    const R = (l, t, w, h) => ({ left: l, top: t, right: l + w, bottom: t + h });
+    const area = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+    const fits = (r, extra = []) => r.left >= 2 && r.top >= 2 && r.right <= W - 2 && r.bottom <= H - 2 && !obs.some(o => hit(r, o)) && !extra.some(o => hit(r, o));
+    const prevOk = (elm, extra) => { const q = elm._stPos; if (!q) return null; const r = R(q[0], q[1], elm.offsetWidth, elm.offsetHeight); return fits(r, extra) ? r : null; };
+    const search = (w, h, extra, fromBottom) => {
+      let best = null, bestCost = Infinity;
+      const ls = []; for (let l = 6; l + w <= W - 6; l += 8) ls.push(l); ls.push(W - w - 6);
+      for (let t = 4; t + h <= H - 4; t += 4) for (const l of ls) {
+        const r = R(l, t, w, h); if (r.right > W - 2 || r.left < 2) continue;
+        if (fits(r, extra)) return r;
+        let c = 0; for (const o of obs) c += area(r, o); for (const o of extra) c += 3 * area(r, o);
+        c += (fromBottom ? (H - r.bottom) : r.top) * 0.5;
+        if (c < bestCost) { bestCost = c; best = r; }
+      }
+      return best;
+    };
+    // cartão do capítulo: procura de cima para baixo
+    const hw = hud.offsetWidth, hh = hud.offsetHeight;
+    const hr = prevOk(hud, []) || search(hw, hh, [], false);
+    if (hr) { hud._stPos = [Math.round(hr.left), Math.round(hr.top)]; hud.style.left = Math.round(hr.left) + 'px'; hud.style.top = Math.round(hr.top) + 'px'; hud.style.right = 'auto'; }
+    if (vb && !vb.hidden) {
+      if (!land) { vb.style.width = (W - 16) + 'px'; vb.style.maxWidth = 'none'; }
+      else { vb.style.width = ''; vb.style.maxWidth = Math.max(260, W - 250 - 16) + 'px'; }
+      const vw = vb.offsetWidth, vh = vb.offsetHeight;
+      const vr = prevOk(vb, hr ? [hr] : []) || search(vw, vh, hr ? [hr] : [], true);
+      if (vr) { vb._stPos = [Math.round(vr.left), Math.round(vr.top)]; vb.style.transform = 'none'; vb.style.bottom = 'auto'; vb.style.left = Math.round(vr.left) + 'px'; vb.style.top = Math.round(vr.top) + 'px'; }
+    }
+  }
   update(dt) {
     if (this.activeIdx < 0) return;
     const ch = STORY_CHAPTERS[this.activeIdx];
