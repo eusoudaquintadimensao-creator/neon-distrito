@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { PONTE } from './seabridge.js';
 import { HELIPAD } from './heli.js';
 import { SEAPLANE_BASE } from './plane.js';
-import { AVATARS } from './heroes.js';
+import { AVATARS } from './avatar.js';
 
 const RINGS_KEY = 'sky2088-rings-v1';
 
