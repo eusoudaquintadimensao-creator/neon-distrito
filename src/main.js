@@ -1,3 +1,4 @@
+import { Story2088 } from './story2088.js';
 // Neon Distrito · mundo aberto sem violência (three.js)
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -246,18 +247,63 @@ async function boot() {
   renderer.compile(scene, camera); mark('compile');
   $('play').disabled = false; $('play').textContent = '▶  JOGAR'; $('raceBtn').disabled = false;
   if (BOOT && BOOT.handoff) { G.flyT = BOOT.t; BOOT.handoff(); } else document.body.classList.add('ldDone', 'menuIn');
+  G.story2088 = new Story2088(G);
   G.ready = true; window.MBD_READY = true; G.loadMs = Math.round(performance.now());
   if (canResume()) setTimeout(() => G.resumeGame(), 30);
   // depois de pronto: personagens que conversam (modelo 3D carregado sob demanda)
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
   idle(() => { preloadAvatars(); G.talk.spawnCast(Q.talkers).then(n => { G.castReady = n; }); });
 }
+// URL ?personagem= (ex.: vindo do site SOLARA SKY 2088)
+{
+  const qp = new URLSearchParams(location.search).get('personagem');
+  if (qp) {
+    const mapped = AVATARS[qp] ? qp : AVATARS['sky_' + qp] ? 'sky_' + qp : null;
+    if (mapped) { save.avatar = mapped; persist(); }
+  }
+}
+G.heroStats = () => {
+  const A = AVATARS[save.avatar || 'ela'];
+  const s = (A && A.stats) || {};
+  return { walk: s.walk || 1, jump: s.jump || 1, swim: s.swim || 1, air: s.air || 1, nitro: s.nitro || 1, reward: s.reward || 1 };
+};
+export function avatarBioHtml(cur) {
+  const A = AVATARS[cur] || AVATARS.ela;
+  if (!A.sky2088) {
+    return `<div class="avBioBox"><div class="avBioHead"><img src="assets/avatars/${A.id}.webp" alt="${A.label}" width="48" height="64"><div><b>${A.hero ? A.emoji + ' ' : ''}${A.label}</b><small>${A.name} · Personagem Clássico</small></div></div>${A.powerTxt ? `<p class="avBioP">⚡ ${A.powerTxt}</p>` : ''}</div>`;
+  }
+  const pills = (A.statsDesc || []).map(t => `<span>${t}</span>`).join('');
+  return `<div class="avBioBox sky2088" style="--sc:${A.cor || '#29f0ff'}"><div class="avBioHead"><img src="assets/avatars/${A.id}.webp" alt="${A.label}" width="54" height="72"><div><span class="avSkyTag">✨ SOLARA SKY 2088</span><b>${A.emoji} ${A.label}</b><small>${A.role} · ${A.funcao}</small></div></div><p class="avBioP">${A.bio}</p><p class="avBioSuit">🛡️ <b>Traje:</b> ${A.traje}</p><div class="avStats">${pills}</div></div>`;
+}
+G.avatarBioHtml = avatarBioHtml;
 G.setAvatar = (id) => { if (!AVATARS[id]) return; save.avatar = id; persist(); if (G.powers) G.powers.reset(); G.hero.setAvatar(id); updatePowBtn(); if (G.player.vehicle) seatHero(G.player.vehicle); markAvatar(); };
-function markAvatar() { const cur = save.avatar || 'ela'; document.querySelectorAll('#avPick .avCard').forEach(b => { const on = b.dataset.av === cur; b.classList.toggle('sel', on); b.setAttribute('aria-checked', on); }); }
-// cartões do seletor (Ela, Ele e os heróis originais)
-export function avatarCards(cur) { return AVATAR_IDS.map(id => { const A = AVATARS[id]; return `<button class="avCard${A.hero ? ' hero' : ''}${cur === id ? ' sel' : ''}" data-av="${id}" data-a="av" data-v="${id}" role="radio" aria-checked="${cur === id}" title="${A.hero ? A.label + ': ' + A.powerTxt : A.label}"><img src="assets/avatars/${id}.webp" alt="${A.label}" width="96" height="128" loading="lazy"><b>${A.hero ? A.emoji + ' ' : ''}${A.label}</b><small>${A.name}</small></button>`; }).join(''); }
+function markAvatar() {
+  const cur = save.avatar || 'ela';
+  document.querySelectorAll('#avPick .avCard').forEach(b => { const on = b.dataset.av === cur; b.classList.toggle('sel', on); b.setAttribute('aria-checked', on); });
+  const bio = $('avBioStart'); if (bio) bio.innerHTML = avatarBioHtml(cur);
+}
+// cartões do seletor (Esquadrão Solara Sky 2088 + todos os 10 personagens clássicos intactos)
+export function avatarCards(cur) {
+  const skyIds = AVATAR_IDS.filter(id => AVATARS[id].sky2088);
+  const classicIds = AVATAR_IDS.filter(id => !AVATARS[id].sky2088);
+  const card = (id) => {
+    const A = AVATARS[id];
+    const cls = `avCard${A.hero ? ' hero' : ''}${A.sky2088 ? ' sky2088' : ''}${cur === id ? ' sel' : ''}`;
+    const st = A.sky2088 && A.cor ? ` style="--sc:${A.cor}"` : '';
+    const bdg = A.sky2088 ? `<span class="avBadge">SKY 2088</span>` : '';
+    return `<button class="${cls}"${st} data-av="${id}" data-a="av" data-v="${id}" role="radio" aria-checked="${cur === id}" title="${A.hero ? A.label + ': ' + A.powerTxt : A.label}">${bdg}<img src="assets/avatars/${id}.webp" alt="${A.label}" width="96" height="128" loading="lazy"><b>${A.hero ? A.emoji + ' ' : ''}${A.label}</b><small>${A.name}</small></button>`;
+  };
+  return `<div class="avGroup"><div class="avGroupTitle">✨ Esquadrão Solara Sky 2088 (${skyIds.length} novos · fiéis ao site)</div><div class="avRow">${skyIds.map(card).join('')}</div></div><div class="avGroup"><div class="avGroupTitle">🏙️ Personagens Clássicos (${classicIds.length})</div><div class="avRow">${classicIds.map(card).join('')}</div></div>`;
+}
 G.avatarCards = avatarCards; G.touch = touch;
 $('avPick').innerHTML = avatarCards(save.avatar || 'ela');
+{
+  let bio = $('avBioStart');
+  if (!bio && $('avPick') && $('avPick').parentNode) {
+    bio = document.createElement('div'); bio.id = 'avBioStart';
+    $('avPick').parentNode.insertBefore(bio, $('avPick').nextSibling);
+  }
+}
 function updatePowBtn() { const A = AVATARS[save.avatar || 'ela']; const b = $('bPow'); const k = G.powers && G.powers.kind; if (b) { b.hidden = !k || !touch; b.textContent = A.hero ? A.emoji : k === 'voo' ? '🚀' : k === 'escudo' ? '🛡️' : '⚡'; } }
 G.updatePowBtn = updatePowBtn;
 document.querySelectorAll('#avPick .avCard').forEach(b => b.onclick = () => { if (G.hero) G.setAvatar(b.dataset.av); else { save.avatar = b.dataset.av; persist(); markAvatar(); } });
@@ -746,14 +792,14 @@ function updatePlayer(dt) {
     v._thr = thr; v.wheelspin = !!(v.spec.race && thr > 0.9 && v.vf >= 0 && v.vf < 9);
     if (v.type === 'plane') {
       const down = nitro || keys.has('ControlLeft') || input.down; const up = hb;
-      const impact = v.drive(dt, { x: steer, y: fromStick ? (Math.abs(my) < 0.12 ? 0 : my) : thr, up, down });
+      const hsA = G.heroStats ? G.heroStats().air : 1; const impact = v.drive(dt, { x: steer, y: fromStick ? (Math.abs(my) < 0.12 ? 0 : my) : thr, up, down }); if (hsA > 1 && v.air && thr > 0.15) { v.vx += Math.sin(v.h) * (hsA - 1) * dt * 12; v.vz += Math.cos(v.h) * (hsA - 1) * dt * 12; }
       if (impact > 3) { G.audio.thud(impact); G.shake(Math.min(0.5, impact * 0.04)); if (v.hardT > 1.4) G.ui.toast('Pouso duro! Desça mais devagar: nariz um pouco para cima ✈️', 1800); }
       p.x = v.x; p.z = v.z; p.y = v.y; p.h = v.h; hero.pose('drive', 0, dt);
       G.engine = { type: 'plane', rpm: v.rpm, thr: v.thr }; G.skid = 0; return;
     }
     if (v.type === 'heli') {
       const down = nitro || keys.has('ControlLeft') || keys.has('KeyQ') || input.down; const up = hb || keys.has('KeyE') && false;
-      const impact = v.drive(dt, { x: steer, y: fromStick ? (Math.abs(my) < 0.15 ? 0 : my) : thr, up, down });
+      const hsH = G.heroStats ? G.heroStats().air : 1; const impact = v.drive(dt, { x: steer, y: fromStick ? (Math.abs(my) < 0.15 ? 0 : my) : thr, up, down }); if (hsH > 1 && v.air && Math.abs(thr) > 0.15) { v.vx += Math.sin(v.h) * thr * (hsH - 1) * dt * 14; v.vz += Math.cos(v.h) * thr * (hsH - 1) * dt * 14; }
       if (impact > 3) { G.audio.thud(impact); G.shake(Math.min(0.6, impact * 0.05)); }
       p.x = v.x; p.z = v.z; p.y = v.y; p.h = v.h; hero.pose('drive', 0, dt);
       G.engine = { type: 'heli', rpm: v.spool, thr: Math.abs(thr) }; G.skid = 0; return;
@@ -775,6 +821,7 @@ function updatePlayer(dt) {
     if (G.breaks) G.breaks.check(v, dt); // t418/t419: postes, sinaleiras, guarda-sóis e passarelas de madeira quebram
     while (v._acc >= F && n < 3) { impact = Math.max(impact, v.drive(F, { x: steer, y: thr, hb, nitro, nitroTap: nTap && n === 0, hardBrake, reverse, limit, kick: kick && n === 0, neutral: !!input.neutral }, others, G.t)); v._acc -= F; n++; }
     if (n >= 3) v._acc = 0;
+    if (v.tune && !v.boosting && v.nitro < 1 && G.heroStats) { const nk = G.heroStats().nitro; if (nk > 1) v.nitro = Math.min(1, v.nitro + (nk - 1) * dt * 0.14); }
     if (v.boosting && !G._wasBoost) { G.audio.nitro(); } G._wasBoost = v.boosting; { const nl = v.boosting && v.n2 ? (v.nL || 2) : 0; if (nl > (G._wasN2 || 0)) { G.audio.nitro(); G.ui.big && G.ui.big('NITRO ' + nl + '!'); G.shake && G.shake(0.1 + nl * 0.03); } G._wasN2 = nl; } /* t483: níveis 2-4 */
     if (impact > 2.5) { G.audio.thud(impact); G.shake(Math.min(0.7, impact * 0.05)); }
     p.x = v.x; p.z = v.z; p.y = v.y; p.h = v.h;
@@ -795,8 +842,9 @@ function updatePlayer(dt) {
   const waterAt = (x, z) => x > BOUNDS.x0 + 5 && x < BOUNDS.x1 && z > BOUNDS.z0 && z < BOUNDS.z1 && surfaceY(x, z) < -0.45 && !onPier(x, z);
   const wDepth = waterAt(p.x, p.z) ? WATER_Y - surfaceY(p.x, p.z) : 0; const inSea = waterAt(p.x, p.z) && p.y < WATER_Y + 0.4;
   p.inWater = inSea; p.swim = inSea && wDepth >= swimD - 0.05; p.wade = inSea && !p.swim ? clamp(wDepth / swimD, 0, 1) : 0;
-  const waterK = p.swim ? 0.5 : inSea ? clamp(1 - p.wade * 0.5, 0.5, 1) : 1;
-  const maxS = (fromStick ? mag * (run ? 7.8 : 4.2) : (mag > 0 ? (run ? 7.8 : 4.2) : 0)) * G.gifts.speedK() * (G.wardrobe ? G.wardrobe.speedK() : 1) * waterK;
+  const hs = G.heroStats ? G.heroStats() : { walk: 1, jump: 1, swim: 1, air: 1, nitro: 1, reward: 1 };
+  const waterK = (p.swim ? 0.5 * hs.swim : inSea ? clamp(1 - p.wade * 0.5, 0.5, 1) * Math.min(1.25, hs.swim) : 1);
+  const maxS = (fromStick ? mag * (run ? 7.8 : 4.2) : (mag > 0 ? (run ? 7.8 : 4.2) : 0)) * G.gifts.speedK() * (G.wardrobe ? G.wardrobe.speedK() : 1) * hs.walk * waterK;
   p.vx = p.vx || 0; p.vz = p.vz || 0;
   let tvx = 0, tvz = 0; if (dl > 0.05) { dx /= dl; dz /= dl; tvx = dx * maxS; tvz = dz * maxS; }
   // virada brusca correndo: freia um pouco antes de mudar de direção (inércia)
@@ -822,7 +870,7 @@ function updatePlayer(dt) {
   // coyote time + buffer de pulo (~120 ms): um pulo um pouco atrasado ou antecipado ainda vale (input-systems)
   if (p.grounded) p.coyote = 0.12; else p.coyote = Math.max(0, (p.coyote || 0) - dt);
   if (keys.has('Space') || input.jump) p.jumpBuf = 0.12; else p.jumpBuf = Math.max(0, (p.jumpBuf || 0) - dt);
-  if (p.jumpBuf > 0 && (p.grounded || p.coyote > 0) && !p.swim && !(p.wade > 0.6) && !G.talk.cur && !G.powers.fly && !G.powers.lev && !G.jet.on) { p.vy = G.gifts.jumpV(); p.grounded = false; p.coyote = 0; p.jumpBuf = 0; p.jumpT = 0; jumped = true; }
+  if (p.jumpBuf > 0 && (p.grounded || p.coyote > 0) && !p.swim && !(p.wade > 0.6) && !G.talk.cur && !G.powers.fly && !G.powers.lev && !G.jet.on) { p.vy = G.gifts.jumpV() * (G.heroStats ? G.heroStats().jump : 1); p.grounded = false; p.coyote = 0; p.jumpBuf = 0; p.jumpT = 0; jumped = true; }
   const fc = { keys, input, gy, dx, dz, dl, run, wall: wall || blocked, jumped }; const powered = G.gifts.foot(dt, p, fc) || G.jet.foot(dt, p, fc) || G.powers.foot(dt, p, fc);
   input.jump = false;
   if (powered) { /* o poder controla a altura */ }
@@ -1026,7 +1074,7 @@ function step(dt) {
   G._hudT = (G._hudT || 0) - dt; if (G._hudT <= 0) { G._hudT = 0.5; const h = $('hud'); if (G.started && !G.paused && !G.garageOpen && !G.raceMenu && !G.homeIntro && h) { let fixed = 0; if (h.classList.contains('ghide')) { h.classList.remove('ghide'); fixed++; } if (h.hidden) { h.hidden = false; fixed++; } if (document.body.classList.contains('cine')) { document.body.classList.remove('cine'); fixed++; } if (fixed) G.hudFixes = (G.hudFixes || 0) + fixed; } }
   G.rivals.update(dt, t, G.missions.active && G.missions.active.race && G.missions.active.race.rivals ? G.missions.active : null);
   G.crowd.quiet = !!G.talk.cur; G.talk.update(dt, t, camera); G.powers.update(dt, t); G.jet.update(dt, t); G.home.update(dt, t, G.env.night, camera);
-  G.missions.update(dt, t);
+  G.missions.update(dt, t); if (G.story2088) G.story2088.update(dt);
   G.race.update(dt, t);
   updateCamera(dt);
   const K = G.env.update(dt, t, camera.position);

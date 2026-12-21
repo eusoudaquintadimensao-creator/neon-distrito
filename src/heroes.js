@@ -256,6 +256,255 @@ export const HEROES = {
       attach(model, 'Head', mesh(box(0.008, 0.045, 0.01), M(0x8fa6d8, { roughness: 0.4 }), 0, 0, 0, 0, 0, 0.35), [0.05, 0.125, 0.132], k);
     },
   },
+  // ==== ESQUADRÃO SOLARA SKY 2088 (9 personagens fiéis ao site oficial, acrescentados sem remover os clássicos) ====
+  sky_colosso: {
+    id: 'sky_colosso', sky2088: true, badge: 'SKY 2088', cor: '#ff8a4c',
+    label: 'Colosso Maré', name: 'Gigante semi-robótico', role: 'Gigante semi-robótico',
+    funcao: 'Resgate pesado', traje: 'Placas que se expandem e travam como armadura de carga',
+    bio: 'Ex-mergulhador de resgate do porto, ganhou um exotraje de bronze-coral depois de um acidente. Com 3,4 metros, ergue barcos encalhados, segura pontes e abre caminho em enchentes. Fala pouco e sorri muito.',
+    base: 'ele', height: 2.65, bulk: 1.42, power: 'forca', emoji: '🦾',
+    powerTxt: 'super pulo, ergue veículos com cuidado e resistência pesada de resgate',
+    stats: { walk: 1.06, jump: 1.28, swim: 1.25, air: 1.05, nitro: 1.15, reward: 1.2 },
+    statsDesc: ['💪 Força +28% pulo', '🌊 Nado +25%', '💰 Resgate +20%'],
+    colors: { Shirt: 0x3b241c, Pants: 0x261d1c, Socks: 0x2b211f, Hair: 0x1a120d, Eyes: 0x1a1a1a, Skin: 0x8f593c },
+    metal: { Shirt: 0.72, Pants: 0.65, Socks: 0.75 },
+    fallback: { skin: 0x8f593c, shirt: 0xcd7f4a, pants: 0x261d1c, hair: 0x1a120d, stripe: 0xff6e4a },
+    gear(model, k) {
+      const bronze = new THREE.MeshPhysicalMaterial({ color: 0xc97b46, metalness: 0.88, roughness: 0.24, clearcoat: 0.55, clearcoatRoughness: 0.25 });
+      const coral = new THREE.MeshPhysicalMaterial({ color: 0xff6e4a, metalness: 0.6, roughness: 0.3, clearcoat: 0.7 });
+      const hydro = M(0x1b2028, { metalness: 0.75, roughness: 0.38 });
+      const gl = GLOW(0xff8a4c, 2.4);
+      plateArmor(model, k, { plate: 0xc97b46, trim: 0xff6e4a, dark: 0x261d1c, glow: 0xff8a4c, pm: 0.9, pr: 0.24, core: false });
+      attach(model, 'Torso', grp(mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 12), hydro, 0, 0, 0, Math.PI / 2), mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.036, 12), gl, 0, 0, 0.004, Math.PI / 2)), [0, 0.16, 0.158], k);
+      for (const s of [-1, 1]) {
+        attach(model, 'Torso', grp(mesh(box(0.14, 0.1, 0.16), bronze), mesh(box(0.145, 0.024, 0.165), coral, 0, 0.02, 0)), [s * 0.23, 0.28, 0], k);
+        attach(model, 'Palm' + (s < 0 ? 'L' : 'R'), grp(mesh(box(0.12, 0.13, 0.12), bronze), mesh(box(0.125, 0.022, 0.125), gl, 0, -0.02, 0)), [0, 0.02, 0], k);
+      }
+    },
+  },
+  sky_iris: {
+    id: 'sky_iris', sky2088: true, badge: 'SKY 2088', cor: '#29f0ff',
+    label: 'Íris Sombra', name: 'Agente de inteligência', role: 'Agente de inteligência',
+    funcao: 'Investigação e navegação', traje: 'Tecido que muda de cor e computador de pulso holográfico',
+    bio: 'Investigadora da Guarda Costeira de Solara. Encontra pessoas desaparecidas, desmonta golpes e mapeia a cidade com hologramas antes de cada missão do esquadrão.',
+    base: 'ela', height: 1.72, power: 'teia', emoji: '🕶️',
+    powerTxt: 'infiltração ágil com cabo tático e navegação holográfica',
+    stats: { walk: 1.18, jump: 1.12, swim: 1.1, air: 1.12, nitro: 1.18, reward: 1.15 },
+    statsDesc: ['⚡ Agilidade +18%', '🧭 Radar & Voo +12%', '💰 Bônus +15%'],
+    colors: { Shirt: 0x114b5f, Pants: 0x0e2a38, Shoes: 0x1c2530, Hair: 0x111318, HairBase: 0x111318, Skin: 0xc28e6b },
+    metal: { Shirt: 0.45, Pants: 0.4 },
+    fallback: { skin: 0xc28e6b, shirt: 0x114b5f, pants: 0x0e2a38, hair: 0x111318, stripe: 0x29f0ff },
+    gear(model, k) {
+      const stealth = new THREE.MeshPhysicalMaterial({ color: 0x135368, metalness: 0.55, roughness: 0.28, clearcoat: 0.75 });
+      const silver = new THREE.MeshPhysicalMaterial({ color: 0xc8d6e5, metalness: 0.9, roughness: 0.2 });
+      const holo = new THREE.MeshBasicMaterial({ color: 0x29f0ff, transparent: true, opacity: 0.62, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+      const gl = GLOW(0x29f0ff, 2.2);
+      tacArmor(model, k, { suit: 0x0f3b4c, plate: 0x165e75, trim: 0xc8d6e5, glow: 0x29f0ff, pm: 0.6, pr: 0.26 });
+      // visor tático translúcido + colar prata
+      attach(model, 'Head', grp(mesh(box(0.17, 0.042, 0.06), holo, 0, 0.095, 0.11), mesh(box(0.18, 0.012, 0.065), silver, 0, 0.118, 0.105)), [0, 0, 0], k);
+      // computador de pulso holográfico no braço esquerdo
+      attach(model, 'LowerArmL', grp(mesh(new THREE.CylinderGeometry(0.056, 0.052, 0.12, 10), stealth), mesh(box(0.05, 0.07, 0.018), gl, 0, 0, 0.055), mesh(new THREE.PlaneGeometry(0.18, 0.12), holo, 0, 0.02, 0.12, -0.35, 0, 0)), [0, -0.06, 0], k);
+    },
+  },
+  sky_kaua: {
+    id: 'sky_kaua', sky2088: true, badge: 'SKY 2088', cor: '#ffb13b',
+    label: 'Kauã Salto', name: 'Acrobata escalador', role: 'Acrobata escalador',
+    funcao: 'Escalada e entregas urgentes', traje: 'Luvas de aderência e botas magnéticas que acendem ao grudar',
+    bio: 'Tem 18 anos e cresceu fazendo parkour na Ocean Drive. Sobe qualquer prédio para levar kits de primeiros socorros, soltar drones presos e chegar onde o aerotáxi não pousa.',
+    base: 'ele', height: 1.76, power: 'teia', emoji: '🧗',
+    powerTxt: 'parkour de alta velocidade, escala fachadas de vidro e se balança entre torres',
+    stats: { walk: 1.24, jump: 1.22, swim: 1.1, air: 1.06, nitro: 1.2, reward: 1.15 },
+    statsDesc: ['🏃 Corrida +24%', '🦘 Pulo +22%', '🔥 Nitro +20%'],
+    colors: { Shirt: 0xff8c1a, Pants: 0xebeff5, Socks: 0xff8c1a, Hair: 0x1a120b, Eyes: 0x1a1a1a, Skin: 0x9c6540 },
+    fallback: { skin: 0x9c6540, shirt: 0xff8c1a, pants: 0xebeff5, hair: 0x1a120b, stripe: 0xffb13b },
+    gear(model, k) {
+      const orange = new THREE.MeshPhysicalMaterial({ color: 0xff8c1a, metalness: 0.25, roughness: 0.38, clearcoat: 0.45 });
+      const white = new THREE.MeshPhysicalMaterial({ color: 0xf4f7fb, metalness: 0.15, roughness: 0.35, clearcoat: 0.5 });
+      const gl = GLOW(0xffb13b, 2.4);
+      // cabelo cacheado volumoso
+      const curls = grp();
+      const hairM = M(0x18100a, { roughness: 0.85 });
+      for (const [cx, cy, cz, r] of [[0, 0.22, 0, 0.11], [-0.07, 0.2, 0.03, 0.07], [0.07, 0.2, 0.03, 0.07], [0, 0.2, -0.07, 0.08], [-0.06, 0.19, -0.05, 0.07], [0.06, 0.19, -0.05, 0.07]]) curls.add(mesh(new THREE.SphereGeometry(r, 8, 6), hairM, cx, cy, cz));
+      attach(model, 'Head', curls, [0, 0, 0], k);
+      // colete parkour branco e laranja + mochila compacta de kits
+      attach(model, 'Torso', grp(mesh(box(0.28, 0.32, 0.22), orange), mesh(box(0.18, 0.24, 0.08), white, 0, 0.03, -0.14), mesh(box(0.14, 0.03, 0.02), gl, 0, 0.12, 0.12)), [0, 0.08, 0], k);
+      // luvas de aderência + botas magnéticas luminosas
+      for (const s of ['L', 'R']) {
+        attach(model, 'Palm' + s, grp(mesh(new THREE.CylinderGeometry(0.048, 0.044, 0.1, 10), orange), mesh(new THREE.TorusGeometry(0.048, 0.012, 6, 12), gl, 0, 0.02, 0, Math.PI / 2)), [0, 0.03, 0], k);
+        attach(model, 'Foot' + s, grp(mesh(box(0.11, 0.07, 0.22), white, 0, -0.01, 0.04), mesh(box(0.116, 0.02, 0.228), gl, 0, -0.04, 0.04)), [0, 0, 0], k);
+      }
+    },
+  },
+  sky_nuno: {
+    id: 'sky_nuno', sky2088: true, badge: 'SKY 2088', cor: '#5ef0ff',
+    label: 'Nuno Céu', name: 'Herói voador superforte', role: 'Herói voador superforte',
+    funcao: 'Resgate aéreo', traje: 'Aletas de propulsão que se abrem como asas',
+    bio: 'Piloto de testes que fundiu o corpo a um traje de voo iônico. Segura aerotáxis em pane, leva barcos de volta à praia e é o mais rápido do céu de Miami 2088.',
+    base: 'ele', height: 1.88, bulk: 1.12, power: 'voo', emoji: '🪽',
+    powerTxt: 'voo iônico supersônico com aletas propulsoras e pilotagem de elite',
+    stats: { walk: 1.14, jump: 1.2, swim: 1.15, air: 1.22, nitro: 1.25, reward: 1.15 },
+    statsDesc: ['🪽 Voo Iônico', '✈️ Aeronaves +22%', '🔥 Nitro +25%'],
+    colors: { Shirt: 0xeaf4ff, Pants: 0xdbe9f6, Socks: 0x00bcd4, Hair: 0x201812, Eyes: 0x1a1a1a, Skin: 0xc9926b },
+    metal: { Shirt: 0.5, Pants: 0.45, Socks: 0.7 },
+    fallback: { skin: 0xc9926b, shirt: 0xeaf4ff, pants: 0xdbe9f6, hair: 0x201812, stripe: 0x5ef0ff },
+    gear(model, k) {
+      const pearl = new THREE.MeshPhysicalMaterial({ color: 0xf0f6ff, metalness: 0.35, roughness: 0.16, clearcoat: 1.0, clearcoatRoughness: 0.1 });
+      const cyan = new THREE.MeshPhysicalMaterial({ color: 0x00d9f5, metalness: 0.75, roughness: 0.22, clearcoat: 0.7 });
+      const gl = GLOW(0x5ef0ff, 2.5);
+      plateArmor(model, k, { plate: 0xeaf4ff, trim: 0x00d9f5, dark: 0x1b3347, glow: 0x5ef0ff, pm: 0.55, pr: 0.18, core: true });
+      // aletas de propulsão nas costas que se abrem como asas
+      const pack = grp(mesh(box(0.24, 0.3, 0.1), pearl), mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 12), gl, 0, 0.04, -0.05, Math.PI / 2));
+      for (const s of [-1, 1]) {
+        pack.add(mesh(box(0.46, 0.13, 0.025), pearl, s * 0.3, 0.1, -0.04, 0, -s * 0.22, s * 0.24));
+        pack.add(mesh(box(0.42, 0.03, 0.03), gl, s * 0.3, 0.04, -0.04, 0, -s * 0.22, s * 0.24));
+        pack.add(mesh(box(0.32, 0.08, 0.02), cyan, s * 0.24, -0.03, -0.05, 0, -s * 0.2, s * 0.12));
+      }
+      attach(model, 'Torso', pack, [0, 0.14, -0.15], k);
+      const flame = new THREE.MeshBasicMaterial({ color: 0x5ef0ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+      const jets = [];
+      for (const s of ['L', 'R']) {
+        const jf = mesh(new THREE.ConeGeometry(0.07, 0.48, 8), flame, 0, -0.26, 0, Math.PI); jf.visible = false; jets.push(jf); attach(model, 'Foot' + s, jf, [0, -0.05, 0.03], k);
+        const jp = mesh(new THREE.ConeGeometry(0.042, 0.24, 8), flame, 0, -0.12, 0, Math.PI); jp.visible = false; jets.push(jp); attach(model, 'Palm' + s, jp, [0, -0.05, 0], k);
+      }
+      model.userData.jets = jets;
+    },
+  },
+  sky_jaci: {
+    id: 'sky_jaci', sky2088: true, badge: 'SKY 2088', cor: '#a6ff3b',
+    label: 'Jaci Flecha', name: 'Arqueira tecnológica', role: 'Arqueira tecnológica',
+    funcao: 'Cabos de resgate e sinalização', traje: 'Arco dobrável de carbono e visor de mira',
+    bio: 'Nascida nos Glades, transformou o arco da avó em uma ferramenta de resgate: dispara cabos de tirolesa, drones sinalizadores e boias infláveis com precisão milimétrica.',
+    base: 'ela', height: 1.74, power: 'teia', emoji: '🏹',
+    powerTxt: 'cabos de tirolesa de precisão, sinalização tática e agilidade de caça',
+    stats: { walk: 1.16, jump: 1.18, swim: 1.12, air: 1.1, nitro: 1.18, reward: 1.15 },
+    statsDesc: ['🏹 Precisão +18% pulo', '⚡ Corrida +16%', '🔥 Nitro +18%'],
+    colors: { Shirt: 0x252a30, Pants: 0x1b1f24, Shoes: 0x252a30, Hair: 0x140e0a, HairBase: 0x140e0a, Skin: 0xa66e4a },
+    metal: { Shirt: 0.4, Pants: 0.35 },
+    fallback: { skin: 0xa66e4a, shirt: 0x252a30, pants: 0x1b1f24, hair: 0x140e0a, stripe: 0xa6ff3b },
+    gear(model, k) {
+      const carbon = new THREE.MeshPhysicalMaterial({ color: 0x232830, metalness: 0.65, roughness: 0.3, clearcoat: 0.5 });
+      const lime = GLOW(0xa6ff3b, 2.3);
+      const hairM = M(0x140e0a, { roughness: 0.75 });
+      tacArmor(model, k, { suit: 0x1d2228, plate: 0x2c333c, trim: 0x14181e, glow: 0xa6ff3b, pm: 0.65, pr: 0.3 });
+      // tranças longas + visor de mira verde-limão no olho direito
+      for (const s of [-1, 1]) attach(model, 'Head', grp(mesh(new THREE.CylinderGeometry(0.026, 0.018, 0.48, 8), hairM, 0, -0.22, 0), mesh(new THREE.TorusGeometry(0.022, 0.007, 6, 10), lime, 0, -0.4, 0, Math.PI / 2)), [s * 0.095, 0.06, -0.06], k);
+      attach(model, 'Head', grp(mesh(box(0.08, 0.036, 0.02), new THREE.MeshBasicMaterial({ color: 0xa6ff3b, transparent: true, opacity: 0.65, toneMapped: false }), -0.042, 0.095, 0.135), mesh(box(0.09, 0.01, 0.024), carbon, -0.042, 0.114, 0.13)), [0, 0, 0], k);
+      // arco dobrável de carbono nas costas + aljava de drones sinalizadores
+      const bow = grp(mesh(new THREE.TorusGeometry(0.36, 0.018, 8, 18, Math.PI * 1.1), carbon, 0, 0, 0, 0, 0, -Math.PI * 0.55), mesh(box(0.008, 0.68, 0.008), lime, -0.1, 0, 0));
+      attach(model, 'Torso', bow, [0.06, 0.12, -0.16], k, [0, 0, 0.35]);
+    },
+  },
+  sky_lumi: {
+    id: 'sky_lumi', sky2088: true, badge: 'SKY 2088', cor: '#6fffe0',
+    label: 'Lumi Arcana', name: 'Feiticeira de energia', role: 'Feiticeira de energia',
+    funcao: 'Proteção e energia', traje: 'Painéis translúcidos que viram asas de luz',
+    bio: 'Pesquisadora de energia solar que aprendeu a moldar luz. Desvia enchentes, ergue pontes de luz para pedestres e acende a cidade inteira quando falta energia.',
+    base: 'ela', height: 1.75, power: 'voo', emoji: '✨',
+    powerTxt: 'asas de luz solar para voar e recarga super-rápida de energia/nitro',
+    stats: { walk: 1.12, jump: 1.16, swim: 1.12, air: 1.15, nitro: 1.38, reward: 1.2 },
+    statsDesc: ['✨ Asas de Luz', '⚡ Nitro +38%', '💰 Bônus +20%'],
+    colors: { Shirt: 0xf4f5fa, Pants: 0xe8eaf2, Shoes: 0xd9b45a, Hair: 0xd6dce6, HairBase: 0xc5cdd9, Skin: 0x7a4b32 },
+    metal: { Shirt: 0.3, Shoes: 0.85 },
+    fallback: { skin: 0x7a4b32, shirt: 0xf4f5fa, pants: 0xe8eaf2, hair: 0xd6dce6, stripe: 0x6fffe0 },
+    gear(model, k) {
+      const gold = new THREE.MeshPhysicalMaterial({ color: 0xffd166, metalness: 0.92, roughness: 0.18, clearcoat: 0.8 });
+      const lightWing = new THREE.MeshBasicMaterial({ color: 0x6fffe0, transparent: true, opacity: 0.52, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+      const goldGl = GLOW(0xffd166, 2.2);
+      const dreadM = M(0xd8dfe8, { roughness: 0.45, metalness: 0.25 });
+      // dreads prateados
+      const dreads = grp();
+      for (let i = -3; i <= 3; i++) dreads.add(mesh(new THREE.CylinderGeometry(0.017, 0.013, 0.36, 6), dreadM, i * 0.032, -0.08, -0.08 - Math.abs(i) * 0.006, 0.14, 0, i * 0.06));
+      attach(model, 'Head', dreads, [0, 0.08, 0], k);
+      // peitoral branco/dourado + painéis translúcidos que viram asas de luz
+      attach(model, 'Torso', grp(mesh(box(0.24, 0.26, 0.06), gold, 0, 0.14, 0.11), mesh(new THREE.OctahedronGeometry(0.045, 0), goldGl, 0, 0.16, 0.15)), [0, 0, 0], k);
+      const wings = grp();
+      for (const s of [-1, 1]) {
+        wings.add(mesh(new THREE.PlaneGeometry(0.55, 0.22), lightWing, s * 0.34, 0.16, -0.05, 0, -s * 0.32, s * 0.28));
+        wings.add(mesh(new THREE.PlaneGeometry(0.42, 0.16), lightWing, s * 0.28, -0.02, -0.06, 0, -s * 0.28, s * 0.08));
+        wings.add(mesh(box(0.46, 0.018, 0.018), gold, s * 0.3, 0.22, -0.04, 0, -s * 0.32, s * 0.28));
+      }
+      attach(model, 'Torso', wings, [0, 0.14, -0.14], k);
+      for (const s of ['L', 'R']) attach(model, 'Palm' + s, mesh(new THREE.TorusGeometry(0.08, 0.012, 8, 16), GLOW(0x6fffe0, 2.4), 0, 0.02, 0, Math.PI / 2), [0, 0, 0], k);
+    },
+  },
+  sky_dara: {
+    id: 'sky_dara', sky2088: true, badge: 'SKY 2088', cor: '#ffb020',
+    label: 'Dara Égide', name: 'Líder do Esquadrão Solara', role: 'Líder do Esquadrão Solara',
+    funcao: 'Liderança e proteção', traje: 'Bracelete que projeta escudo de luz âmbar',
+    bio: 'Comandante do Esquadrão Solara. Projeta um escudo hexagonal de luz sólida para proteger pessoas de destroços e tempestades, e coordena cada resgate pelo rádio.',
+    base: 'ela', height: 1.78, power: 'escudo', emoji: '🛡️',
+    powerTxt: 'escudo hexagonal de luz âmbar e liderança que multiplica recompensas',
+    stats: { walk: 1.1, jump: 1.1, swim: 1.1, air: 1.14, nitro: 1.2, reward: 1.3 },
+    statsDesc: ['🛡️ Escudo Âmbar', '💰 Recompensas +30%', '✈️ Voo +14%'],
+    colors: { Shirt: 0x24272c, Pants: 0x1c1f24, Shoes: 0x24272c, Hair: 0xbcc4cf, HairBase: 0x9aa4b2, Skin: 0x9c6b4e },
+    metal: { Shirt: 0.55, Pants: 0.45 },
+    fallback: { skin: 0x9c6b4e, shirt: 0x24272c, pants: 0x1c1f24, hair: 0xbcc4cf, stripe: 0xffb020 },
+    gear(model, k) {
+      const amber = new THREE.MeshPhysicalMaterial({ color: 0xffb020, metalness: 0.88, roughness: 0.22, clearcoat: 0.7 });
+      const shieldM = new THREE.MeshBasicMaterial({ color: 0xffb020, transparent: true, opacity: 0.46, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+      const gl = GLOW(0xffb020, 2.4);
+      plateArmor(model, k, { plate: 0x2f343c, trim: 0xffb020, dark: 0x1b1e23, glow: 0xffb020, pm: 0.82, pr: 0.26, core: true });
+      // ombreiras de comandante + escudo hexagonal de luz âmbar no braço esquerdo
+      for (const s of [-1, 1]) attach(model, 'Torso', mesh(box(0.12, 0.04, 0.14), amber), [s * 0.2, 0.26, 0], k);
+      const hex = grp(
+        mesh(new THREE.CircleGeometry(0.32, 6), shieldM, 0, 0, 0.07),
+        mesh(new THREE.RingGeometry(0.28, 0.32, 6), gl, 0, 0, 0.072),
+        mesh(new THREE.CylinderGeometry(0.056, 0.052, 0.1, 10), amber)
+      );
+      attach(model, 'LowerArmL', hex, [0, -0.06, 0], k, [0, Math.PI / 2, 0]);
+    },
+  },
+  sky_rafael: {
+    id: 'sky_rafael', sky2088: true, badge: 'SKY 2088', cor: '#9cc8ff',
+    label: 'Rafael Costa', name: 'Piloto de aerotáxi', role: 'Piloto de aerotáxi',
+    funcao: 'Pilotagem e turismo', traje: 'Jaqueta com fibras de luz e fone de cabine',
+    bio: 'Gente como a gente: piloto de aerotáxi, conhece cada skyport da cidade e conta as melhores histórias do rádio. É o seu guia no modo carreira.',
+    base: 'ele', height: 1.80, power: 'escudo', emoji: '🎧',
+    powerTxt: 'mestre de helicópteros e aviões com bônus máximo de pilotagem e nitro',
+    stats: { walk: 1.08, jump: 1.05, swim: 1.05, air: 1.28, nitro: 1.25, reward: 1.2 },
+    statsDesc: ['🚁 Pilotagem +28%', '🔥 Nitro +25%', '💰 Turismo +20%'],
+    colors: { Shirt: 0x5ea8ff, Pants: 0x222c3c, Socks: 0x1d2430, Hair: 0x241911, Eyes: 0x1a1a1a, Skin: 0xc99672 },
+    fallback: { skin: 0xc99672, shirt: 0x5ea8ff, pants: 0x222c3c, hair: 0x241911, stripe: 0x9cc8ff },
+    gear(model, k) {
+      const jacket = new THREE.MeshPhysicalMaterial({ color: 0x5ea8ff, metalness: 0.18, roughness: 0.42, clearcoat: 0.35 });
+      const dark = M(0x1b2230, { metalness: 0.6, roughness: 0.35 });
+      const fiber = GLOW(0x7be0ff, 2.1);
+      // jaqueta de piloto com fibras de luz
+      attach(model, 'Torso', grp(mesh(box(0.3, 0.36, 0.22), jacket), mesh(box(0.31, 0.02, 0.23), fiber, 0, 0.14, 0), mesh(box(0.024, 0.34, 0.02), fiber, 0.08, 0, 0.112), mesh(box(0.024, 0.34, 0.02), fiber, -0.08, 0, 0.112)), [0, 0.08, 0], k);
+      // fone de cabine + microfone + barba curta
+      const headset = grp(
+        mesh(new THREE.TorusGeometry(0.115, 0.012, 8, 16, Math.PI), dark, 0, 0.13, 0),
+        mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.026, 12), dark, -0.115, 0.09, 0, 0, 0, Math.PI / 2),
+        mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.026, 12), dark, 0.115, 0.09, 0, 0, 0, Math.PI / 2),
+        mesh(box(0.09, 0.008, 0.008), fiber, -0.07, 0.055, 0.09, 0, 0.5, 0)
+      );
+      attach(model, 'Head', headset, [0, 0, 0], k);
+    },
+  },
+  sky_bia: {
+    id: 'sky_bia', sky2088: true, badge: 'SKY 2088', cor: '#ff6b4a',
+    label: 'Bia Moreira', name: 'Salva-vidas e engenheira de drones', role: 'Salva-vidas e engenheira de drones',
+    funcao: 'Resgate no mar', traje: 'Corta-vento de salva-vidas e controle de drones',
+    bio: 'Salva-vidas da Praia de Solara e inventora de drones de resgate. Monta, conserta e pilota a frota de drones que vigia o mar.',
+    base: 'ela', height: 1.70, power: 'escudo', emoji: '🛟',
+    powerTxt: 'nado ultra-rápido, controle de drones de resgate e estabilidade no mar',
+    stats: { walk: 1.14, jump: 1.1, swim: 1.4, air: 1.16, nitro: 1.15, reward: 1.18 },
+    statsDesc: ['🏊 Nado +40%', '🚁 Drones/Voo +16%', '💰 Resgate +18%'],
+    colors: { Shirt: 0xe63946, Pants: 0x1d3557, Shoes: 0xf1faee, Hair: 0x4a2c18, HairBase: 0x4a2c18, Skin: 0xd49c79 },
+    fallback: { skin: 0xd49c79, shirt: 0xe63946, pants: 0x1d3557, hair: 0x4a2c18, stripe: 0xff6b4a },
+    gear(model, k) {
+      const red = new THREE.MeshPhysicalMaterial({ color: 0xe63946, metalness: 0.12, roughness: 0.36, clearcoat: 0.5 });
+      const white = M(0xf8fafc, { roughness: 0.3 });
+      const gl = GLOW(0x5ce1ff, 2.0);
+      // rabo de cavalo + corta-vento vermelho com faixas refletivas
+      attach(model, 'Head', mesh(new THREE.ConeGeometry(0.055, 0.24, 8), M(0x4a2c18, { roughness: 0.75 }), 0, 0.04, -0.14, -2.6, 0, 0), [0, 0.08, 0], k);
+      attach(model, 'Torso', grp(mesh(box(0.28, 0.32, 0.2), red), mesh(box(0.29, 0.03, 0.21), white, 0, 0.06, 0), mesh(box(0.29, 0.025, 0.21), white, 0, -0.06, 0)), [0, 0.08, 0], k);
+      // controle de drones no pulso + mini drone de resgate no ombro
+      attach(model, 'LowerArmR', grp(mesh(box(0.09, 0.06, 0.03), M(0x1e2430, { metalness: 0.7 })), mesh(box(0.065, 0.04, 0.01), gl, 0, 0, 0.018)), [0, -0.08, 0.05], k);
+      const drone = grp(mesh(box(0.14, 0.04, 0.12), red), mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.01, 10), gl, -0.08, 0.025, 0.06), mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.01, 10), gl, 0.08, 0.025, 0.06), mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.01, 10), gl, -0.08, 0.025, -0.06), mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.01, 10), gl, 0.08, 0.025, -0.06));
+      attach(model, 'Torso', drone, [0.22, 0.32, -0.06], k);
+    },
+  },
 };
 // ajustes de material: brilho metálico e partes que brilham
 export function heroMaterials(H, mats) {
@@ -267,7 +516,7 @@ export function heroMaterials(H, mats) {
 
 // ---- "traje nano-metal": roupa tecnológica metálica escura com linhas de luz (estilo próprio de Lúmen) para todos os personagens jogáveis
 const SUIT_CLOTH = ['Shirt', 'Pants', 'Socks', 'Shoes']; const SUIT_SKIN = new Set(['teia', 'solar']);
-export const SUIT_GLOW = { ela: 0xff4f8b, ele: 0x19e3ff, teia: 0x9cff3a, solar: 0xffd23f, colosso: 0xffc44d, sentinela: 0x4fb3ff, ferreo: 0xff6a2a, tita: 0xb36bff, atlas: 0xffc44d };
+export const SUIT_GLOW = { ela: 0xff4f8b, ele: 0x19e3ff, teia: 0x9cff3a, solar: 0xffd23f, colosso: 0xffc44d, sentinela: 0x4fb3ff, ferreo: 0xff6a2a, tita: 0xb36bff, atlas: 0xffc44d, sky_colosso: 0xff8a4c, sky_iris: 0x29f0ff, sky_kaua: 0xffb13b, sky_nuno: 0x5ef0ff, sky_jaci: 0xa6ff3b, sky_lumi: 0x6fffe0, sky_dara: 0xffb020, sky_rafael: 0x9cc8ff, sky_bia: 0xff6b4a };
 export function nanoSuit(A, model, mats, k) {
   const glow = SUIT_GLOW[A.id] ?? 0x29f0ff; const hsl = {};
   for (const m of mats) {

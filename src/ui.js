@@ -190,7 +190,7 @@ export class UI {
     if (p === 'mega' && G.mega) { h = G.mega.phoneHtml(); } else if (p === 'lojas' && G.boutique) { h = G.boutique.phoneHtml(); } else if (p === 'pintura' && G.paint) { h = G.paint.phoneHtml(); } else if (p === 'gps' && G.gps) { h = G.gps.phoneHtml(); } else
     if (p === 'avatar') {
       const cur = G.hero ? G.hero.id : 'ela';
-      h = `<h3>🧍 Seu avatar</h3><div class="avPick inPhone">${G.avatarCards(cur)}</div><p class="small">Fica salvo neste aparelho. Heróis originais do Distrito têm um poder (tecla <b>X</b> ou botão ⚡): escalar, voar, super pulo, arrancada com escudo, levitar ou pisão de onda. Ninguém se machuca.</p>`;
+      h = `<h3>🧍 Seu avatar · Solara Sky 2088</h3>${G.avatarBioHtml ? G.avatarBioHtml(cur) : ''}<div class="avPick inPhone">${G.avatarCards(cur)}</div><p class="small">Fica salvo neste aparelho. Todos os 9 personagens do site Solara Sky 2088 + os 10 clássicos estão disponíveis. Tecla <b>X</b> ou botão ⚡ ativa o poder. Ninguém se machuca.</p>`;
     } else if (p === 'missoes') {
       h = `<h3>🎯 Missões</h3><div class="list">`;
       if (G.missions.active) h += `<button data-a="cancel">Cancelar missão atual<span>✕</span></button>`;
