@@ -248,6 +248,8 @@ export class DualStick534 {
   _detectMode() {
     const nov = this.G && this.G.nov;
     if (!nov || !nov.get) return null;
+    const v559 = nov.get('voadores559');
+    if (v559 && v559.active) return 'voador559';
     const v535 = nov.get('voo535');
     if (v535 && v535.active && (v535.mode === 'parachute' || v535.mode === 'glider')) return v535.mode;
     const tr = nov.get('torre524');
@@ -279,7 +281,8 @@ export class DualStick534 {
     this.root.hidden = false;
     document.body.classList.add('ds534-active');
 
-    const isHeli = nextMode === 'heli';
+    const isVoador559 = nextMode === 'voador559';
+    const isHeli = nextMode === 'heli' || isVoador559;
     const isPlane526 = nextMode === 'plane526';
     const isPlane523 = nextMode === 'plane523';
     const isPara = nextMode === 'parachute';
@@ -288,20 +291,27 @@ export class DualStick534 {
     this.stickL.lbl.textContent = isHeli ? 'Frente · Lateral' : isPara ? 'Avançar · Frear' : isGlider ? 'Planeio · Freio' : 'Potência · Ajuste';
     this.stickR.lbl.textContent = isHeli ? 'Giro · Altitude' : isPara ? 'Direção · Curva' : 'Direção · Altura';
 
-    this.btnTurbo.hidden = !isPlane526;
+    this.btnTurbo.hidden = !(isPlane526 || isVoador559);
     this.btnSmoke.hidden = !(isPlane526 || isPlane523);
     this.btnHover.hidden = !isHeli;
     this.btnThermal.hidden = !isGlider;
     this.btnExit.textContent = isPara ? '↩ Soltar / Pousar' : isGlider ? '↩ Pousar' : '↩ Sair';
     this.btnExit.hidden = false;
 
-    this.btnLoop.hidden = !(isPlane526 || isPlane523);
-    this.btnRoll.hidden = !(isPlane526 || isPlane523);
-    this.btnSpin.hidden = !isPlane526;
+    this.btnLoop.hidden = !(isPlane526 || isPlane523 || isVoador559);
+    this.btnRoll.hidden = !(isPlane526 || isPlane523 || isVoador559);
+    this.btnSpin.hidden = !(isPlane526 || isVoador559);
   }
 
   _onTurbo() {
-    const av = this.G && this.G.nov && this.G.nov.get('avioes526');
+    const nov = this.G && this.G.nov;
+    if (!nov) return;
+    if (this.mode === 'voador559') {
+      const v559 = nov.get('voadores559');
+      if (v559 && v559.triggerManeuver) v559.triggerManeuver('turbo');
+      return;
+    }
+    const av = nov.get('avioes526');
     if (av && av.race && av.race.player && av.activateTurbo) av.activateTurbo(2.2);
   }
 
@@ -320,7 +330,10 @@ export class DualStick534 {
   _onManeuver(type) {
     const nov = this.G && this.G.nov;
     if (!nov) return;
-    if (this.mode === 'plane526') {
+    if (this.mode === 'voador559') {
+      const v559 = nov.get('voadores559');
+      if (v559 && v559.triggerManeuver) v559.triggerManeuver(type);
+    } else if (this.mode === 'plane526') {
       const av = nov.get('avioes526');
       if (av && av.triggerManeuver) av.triggerManeuver(type);
     } else if (this.mode === 'plane523') {
@@ -337,7 +350,10 @@ export class DualStick534 {
   _onExit() {
     const nov = this.G && this.G.nov;
     if (!nov) return;
-    if (this.mode === 'parachute' || this.mode === 'glider') {
+    if (this.mode === 'voador559') {
+      const v559 = nov.get('voadores559');
+      if (v559 && v559.exitCar) v559.exitCar();
+    } else if (this.mode === 'parachute' || this.mode === 'glider') {
       const v535 = nov.get('voo535');
       if (v535 && v535.exitFlight) v535.exitFlight(true);
     } else if (this.mode === 'heli') {
@@ -361,7 +377,12 @@ export class DualStick534 {
     if (!m) return;
 
     const nov = this.G && this.G.nov;
-    if (m === 'plane526') {
+    if (m === 'voador559') {
+      const v559 = nov.get('voadores559');
+      if (v559 && v559.craft) {
+        this.btnTurbo.classList.toggle('on', v559.craft.turboT > 0);
+      }
+    } else if (m === 'plane526') {
       const av = nov.get('avioes526');
       if (av && av.race && av.race.player) {
         this.btnTurbo.classList.toggle('on', !!av.race.player.turboActive);

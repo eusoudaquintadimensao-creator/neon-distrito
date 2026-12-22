@@ -206,7 +206,7 @@ export class Drift558 {
         + '#d558Hud{top:62px;padding:3px 9px;font-size:11.5px;display:flex;gap:7px;align-items:center;white-space:nowrap;border-radius:99px;max-width:94vw}'
         + '#d558Hud button{padding:1px 7px;font-size:11px;margin:0}'
         + '#d558Result{top:62px;width:min(340px,80vw);padding:10px;text-align:center}#d558Result .p{font-size:22px;font-weight:800}'
-        + '.d558NoteHold{visibility:hidden!important;pointer-events:none!important}'
+        + '.d558NoteHold{visibility:hidden!important;pointer-events:none!important}#d558Invite[hidden],#d558Hud[hidden],#d558Result[hidden]{display:none!important}'
         + '#d558Invite{top:160px}'
         + '@media(max-height:440px){#d558Invite,#d558Hud,#d558Result{top:34px}#d558Hud{left:180px;transform:none;max-width:360px;padding:2px 8px;font-size:10.5px}}'
         + '@media(max-width:460px){#d558Invite,#d558Result{top:46px}#d558Hud{left:8px;transform:none;top:180px;max-width:330px}#d558Invite{left:8px;transform:none;top:268px;width:230px}}'

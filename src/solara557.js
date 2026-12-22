@@ -264,7 +264,7 @@ const KB = deepFreeze([
     phrases: ['quantas corridas tem', 'quais corridas tem', 'quais sao as corridas', 'como fazer corrida', 'corrida de drift', 'corrida de barco', 'corrida de aviao'],
     keywords: ['corrida', 'corridas', 'corida', 'coridas', 'racha', 'rachas', 'circuito', 'sprint', 'regata', 'drift', 'aerocorrida', 'autodromo', 'pista', 'pistas', 'campeonato', 'competicao', 'quantas'],
     solara: 'Solara Bay conta com mais de 100 corridas de rua e rachas (como Sprint da Orla Dourada, Sprint Ocean Drive, Circuito das Palmeiras, Anel Completo da Ilha, Desafio da Ponte do Mar e Racha das Duas Pontes), 20 provas de Drift: as 10 clássicas (Curva da Orla Sul, Serpentina Beira-Mar Norte, Grande Circuito Drift Noturno) e 10 novas corridas de drift de rua, cada uma numa rua diferente, com cones, arcos luminosos e barreiras nas ruas transversais, regatas de lancha e Jet Ski na baía (Circuito Recife Dourado, Copa Maré Alta, Raia das Lanchas, Copa Jet Maré) e 10 corridas aéreas de avião (como Espiral da Mega Torre 582m e Grand Tour Solara 2088)!',
-    neon: 'Neon Distrito 2088 tem mais de 100 corridas de rua e rachas, 20 provas de Drift, incluindo 10 novas corridas de drift de rua 2088, cada uma numa rua diferente, com cones, arcos luminosos e barreiras nas ruas transversais, regatas de lancha e Jet Ski na baía, 10 corridas de avião e mais 20 Aerocorridas 2088 exclusivas no céu (como Slalom das 8 Torres 2088, Desafio Ponte Violeta, Espiral do Farol de Lúmen, Cúpula das 8 Torres 500m e Grand Prix Solara 2126)!',
+    neon: 'Neon Distrito 2088 tem mais de 100 corridas de rua e rachas, 20 provas de Drift, incluindo 10 novas corridas de drift de rua 2088, regatas de lancha e Jet Ski na baía, 10 corridas de avião, 20 Aerocorridas 2088 e mais 15 corridas exclusivas de carros voadores futuristas com argolas luminosas, rivais no céu e bônus de manobras radicais!',
   },
   {
     id: 'missoes',
@@ -278,11 +278,12 @@ const KB = deepFreeze([
   {
     id: 'veiculos',
     badge: 'VEÍCULOS',
-    audio: 'veiculos',
+    audioSolara: 'veiculos',
+    audioNeon: 'veiculos-neon',
     phrases: ['quais veiculos tem', 'quais carros tem', 'como pegar aviao', 'como pegar barco', 'como entrar no carro', 'recuperar carro', 'respawnar carro'],
     keywords: ['veiculo', 'veiculos', 'carro', 'carros', 'moto', 'motos', 'barco', 'lancha', 'jetski', 'jet', 'aviao', 'avioes', 'helicoptero', 'heli', 'onibus', 'bike', 'bicicleta', 'monster', 'prancha', 'planador', 'mochila', 'respawn', 'entrar', 'sair'],
     solara: 'Você pode dirigir mais de 15 veículos principais — Esportivo Vento GT, Solara GT-R, Trovão V8, Kaze RS, Aurora X1, Besouro Clássico, SUV Costa, Sedã Urbano, Táxi Solara, Caminhonete Atol, Jipe Duna 4x4, Picape Trilha XL, Moto Brisa 600, Jet Maré e Lancha Maré Alta — além de bikes na orla, helicóptero, aviões (Águia Solar Turbo), ônibus, monster truck, prancha flutuante, mochila turbo e planador. Se o carro capotar ou cair na água, toque no botão de respawn (🚗↺)!',
-    neon: 'Você pode pilotar mais de 15 veículos base — Esportivo Vento GT, Lúmen GT-R, Trovão V8, Kaze RS, Aurora X1, Besouro Clássico, SUV Costa, Táxi Lúmen, Jipe Plasma 4x4, Picape Órbita XL, Moto Brisa 600, Jet Maré e Lancha Maré Alta — além de naves e aeronaves 2088, bikes, helicóptero, ônibus, monster truck, mochila turbo e prancha flutuante. Use o botão de respawn (🚗↺) quando precisar recuperar seu veículo!',
+    neon: 'Você pode pilotar mais de 15 veículos base — Esportivo Vento GT, Lúmen GT-R, Trovão V8, Kaze RS, Aurora X1, Besouro Clássico, SUV Costa, Táxi Lúmen, Jipe Plasma 4x4, Picape Órbita XL, Moto Brisa 600, Jet Maré e Lancha Maré Alta — além de 10 novos carros voadores futuristas exclusivos com propulsores a jato, controle estilo helicóptero e manobras radicais, naves e aeronaves 2088, bikes, helicóptero, ônibus, monster truck, mochila turbo e prancha flutuante. Use o botão de respawn (🚗↺) quando precisar recuperar seu veículo!',
   },
   {
     id: 'dinheiro-garagem',
@@ -784,7 +785,7 @@ export class Solara557 {
 
   obstacles(ignoreEl) {
     const out = [], W = window.innerWidth, H = window.innerHeight;
-    const sel = 'button, a, input, select, canvas, [role=button], .solNote, #stick, #knob, #stickZone, #volante541, #mapw, #topR, #topBar, #edgeCol, #bPause, #sair543, #fs544, #solara553Card, #area, #vida489Hud, #spd, #toast, #note, #prompt, #radio, #radioSub, #mis, #say, #big, #btns, [id$="Hud"], [id$="Tip"], [id$="Card"], [id$="Prompt"], [id$="Hint"], #d558Invite, #d558Hud, #d558Result';
+    const sel = 'button, a, input, select, canvas, [role=button], .solNote, #stick, #knob, #stickZone, #volante541, #mapw, #topR, #topBar, #edgeCol, #bPause, #sair543, #fs544, #solara553Card, #area, #vida489Hud, #spd, #toast, #note, #prompt, #radio, #radioSub, #mis, #say, #big, #btns, [id$="Hud"], [id$="Tip"], [id$="Card"], [id$="Prompt"], [id$="Hint"], #d558Invite, #d558Hud, #d558Result, #v559Invite, #v559Hud, #v559Result, #v559Sel';
     const all = document.body.querySelectorAll(sel);
     for (const e of all) {
       if (e === ignoreEl || (ignoreEl && ignoreEl.contains(e)) || e.id === 'c') continue;
