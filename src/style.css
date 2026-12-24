@@ -1000,6 +1000,30 @@ body.menuIn #start{opacity:1}
 #start .help{background:rgba(8,10,13,.55);border:1px solid rgba(255,255,255,.08);color:#d5dcdc;text-align:left}
 #start .help[hidden]{display:none}
 #start .small{color:#9fb0b0}
+/* t575: regras do menu inicial restauradas (apagadas sem querer no BP-24) */
+#start .avCard{border-radius:12px;border:1px solid rgba(255,255,255,.09);background:radial-gradient(120% 80% at 28% 6%,rgba(255,214,150,.2),transparent 55%),radial-gradient(90% 70% at 88% 100%,rgba(79,247,224,.16),transparent 62%),linear-gradient(180deg,#1b2127,#0c0f12);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 20px rgba(0,0,0,.35)}
+#start .avCard img{background:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
+#start .avCard b{font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#f1ece2}
+#start .avCard small{font-size:10.5px;letter-spacing:.06em;color:#9fc3c2;opacity:1}
+#start .avCard.hero{border-color:rgba(217,180,90,.22);background:radial-gradient(120% 80% at 28% 6%,rgba(255,200,120,.24),transparent 55%),radial-gradient(90% 70% at 88% 100%,rgba(79,247,224,.2),transparent 62%),linear-gradient(180deg,#1a1f25,#0a0c0f)}
+#start .avCard.hero small{color:var(--gold2)}
+#start .avCard.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(217,180,90,.35),0 10px 26px rgba(217,180,90,.18);transform:translateY(-3px)}
+#start .avCard.sel:after{background:var(--gold);color:#17130b}
+@media (orientation:portrait){#start{justify-content:flex-end}#start .logo{margin-bottom:auto;margin-top:calc(var(--sat) + 9vh)}}
+@media (max-height:760px){#start .t2{font-size:clamp(30px,7vw,48px)}#start .menu{padding:10px}}
+/* t426: menu compacto — JOGAR largo, ações secundárias em grade de 2 colunas (o sobrevoo aparece mais) */
+#start .menu{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:8px}
+#start .menu>*{flex:0 0 100%}
+#start .menu>#play{flex:0 0 100%;margin:4px 0 2px}
+#start .menu>.install{flex:1 1 calc(50% - 8px);min-width:0;padding:9px 8px;font-size:13px;line-height:1.2}
+#start .menu>.install[hidden]{display:none}
+#start .menu>label{flex:0 0 auto;margin-top:2px}
+#start .avPick{max-width:100%}
+#start .avCard{width:100px}
+#start .avCard img{width:76px;height:100px}
+@media (orientation:landscape) and (max-height:500px){#start{flex-direction:row;align-items:center;justify-content:space-between;padding-left:calc(var(--sal) + 24px);padding-right:calc(var(--sar) + 16px)}#start .logo{text-align:left;margin:0}#start .menu{width:min(60vw,560px);max-height:calc(100vh - 24px);overflow-y:auto}#start .avCard{width:84px}#start .avCard img{width:60px;height:78px}}
+@media (orientation:landscape){#start{background:linear-gradient(90deg,rgba(8,10,13,.78) 0%,rgba(8,10,13,.45) 34%,rgba(8,10,13,0) 58%),linear-gradient(180deg,rgba(8,10,13,.35),rgba(8,10,13,0) 30%,rgba(8,10,13,0) 60%,rgba(8,10,13,.7))}#start .logo{text-shadow:0 2px 18px rgba(0,0,0,.85)}}
+body.menuOn #start{opacity:1;transition:none}
 /* Solara Sky 2088 — grupos de avatares e ficha de qualidades */
 .avPick{flex-direction:column;align-items:stretch;gap:8px;overflow:visible;max-width:min(96vw,900px);padding:4px 2px}
 .avGroup{display:flex;flex-direction:column;gap:5px}
@@ -1030,6 +1054,97 @@ body.menuIn #start{opacity:1}
 #start .avCard img{width:76px;height:88px}
 #start .avCard b{font-size:13.5px}
 #start .avCard small{font-size:10.5px}
+
+/* t575: regras restauradas (apagadas sem querer no BP-24): Copa Jet, recados da Solara, menu do olho, moedas/energia, barbearia, tunagem de jet ski, estágios do Freio, Zerar */
+/* ——— t434: Copa Jet Maré ——— */
+#jetTip{position:absolute;left:50%;bottom:calc(var(--sab) + 120px);transform:translateX(-50%);background:rgba(4,30,36,.8);border:1px solid #2ee6d6;box-shadow:0 0 14px rgba(46,230,214,.4);padding:8px 14px;border-radius:12px;font-size:14px;text-align:center;max-width:86vw;pointer-events:auto;z-index:8}
+#jetTip[hidden],#jetHud[hidden]{display:none}#jetTip small{display:block;opacity:.85;font-size:12px}
+#jetTip .stAsk{display:flex;gap:8px;justify-content:center;margin-top:6px}#jetTip .stAsk button{min-height:38px;min-width:104px;border-radius:10px;border:0;font-weight:800;font-size:14px;color:#fff;background:#1d4a52}#jetTip .stAsk button[data-k=ok]{background:linear-gradient(90deg,#2ee6d6,#d9b45a);color:#0b1416}
+body.touch #jetTip{bottom:auto;top:calc(var(--sat) + 58px)}
+#jetHud{position:absolute;left:50%;top:calc(var(--sat) + 12px);transform:translateX(-50%);background:rgba(4,24,30,.78);border:1px solid rgba(46,230,214,.7);border-radius:12px;padding:5px 14px;font-weight:800;font-size:13px;text-align:center;color:#e6fffb;pointer-events:none;z-index:8;max-width:90vw}
+#jetHud b{color:#7ff3e8;margin-right:6px}#jetHud .pos{color:#ffd23f}#jetHud .turbo{color:#2ee6d6;text-shadow:0 0 8px #2ee6d6}body.touch #jetHud{top:calc(var(--sat) + 58px)}
+#jetHud .pbar{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin-top:3px;overflow:hidden}#jetHud .pbar i{display:block;height:100%;background:linear-gradient(90deg,#2ee6d6,#d9b45a)}
+
+/* t436/t437: recado da Solara = notificação de celular chegando (foto redonda, nome, texto); desliza do alto, ~2 s, sai sozinho; fica no alto (não cobre o carro) */
+#solaraHi,.solNote{position:fixed;z-index:40;top:calc(var(--sat,0px) + 8px);left:50%;right:auto;width:min(420px,calc(100vw - 20px));max-width:none;transform:translateX(-50%);box-sizing:border-box;display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:20px;background:rgba(24,26,36,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 26px rgba(0,0,0,.35);color:#fff;text-shadow:none;animation:solIn .42s cubic-bezier(.2,.9,.3,1.15) both;transition:opacity .45s ease,transform .45s ease}
+@keyframes solIn{from{opacity:0;transform:translateX(-50%) translateY(-120%)}to{opacity:1;transform:translateX(-50%)}}
+#solaraHi.out,.solNote.out{animation:none;opacity:0;transform:translateX(-50%) translateY(-120%)}
+body.touch:not(.land) #solaraHi,body.touch:not(.land) .solNote{top:calc(var(--sat,0px) + 6px);left:50%;right:auto;width:calc(100vw - 16px);transform:translateX(-50%)}
+body.touch:not(.land) #solaraHi.out,body.touch:not(.land) .solNote.out{transform:translateX(-50%) translateY(-120%)}
+#solaraHi .shAv,.solNote .shAv{position:relative;overflow:hidden;flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffb13b 55%,#ff5f8f);border:2px solid #fff;box-shadow:none}
+.solNote .shAv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.solNote .shTx{display:flex;flex-direction:column;gap:2px;font-size:13.5px;line-height:1.3;min-width:0}
+.solNote .shHd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.solNote .shHd b{font-size:13px;letter-spacing:.02em;color:#ffe9a8}
+.solNote .shHd em{font-style:normal;font-size:11px;opacity:.6}
+.solNote button{align-self:flex-start;margin-top:3px;min-height:32px;padding:0 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.9);background:rgba(255,255,255,.16);color:#fff;font-weight:800;white-space:nowrap}
+/* t437: a notificação não bloqueia toques nos botões do HUD que ficam embaixo dela (só o botão Tela cheia recebe toque) */
+#solaraHi,.solNote{pointer-events:none}
+.solNote button{pointer-events:auto}
+/* t439: 👁² 👁³ embaixo do 👁 + menus de vidro (mesmo vidro branco espelhado dos outros botões) */
+#eyes button,#eyeMenu button{color:#fff;cursor:pointer;background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.10))!important;border:1.5px solid rgba(255,255,255,.92)!important;text-shadow:0 0 2px #000,0 1px 3px rgba(0,0,0,.9);box-shadow:0 2px 8px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.55)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:0}
+#eyes button{position:absolute;width:32px;height:32px;border-radius:10px;font-size:15px;z-index:8;pointer-events:auto}
+#eyes button b{position:absolute;right:1px;bottom:-1px;font:800 10px/1 system-ui,sans-serif;color:#fff;background:rgba(20,30,50,.75);border-radius:6px;padding:1px 3px}
+#eyes button.on{background:linear-gradient(160deg,rgba(255,226,140,.7),rgba(255,170,60,.35))!important}
+#eyeMenu{position:absolute;display:grid;gap:6px;z-index:9;pointer-events:auto;animation:eyeIn .16s ease-out}
+#eyeMenu[hidden]{display:none!important}
+#eyeMenu button{width:54px;height:50px;border-radius:12px;font-size:20px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#eyeMenu button small{font:700 9px/1.05 system-ui,sans-serif;max-width:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#eyeMenu button:active{transform:scale(.94)}
+body.touch.land #eyeMenu button{width:50px;height:46px;font-size:18px}
+body.eyeOpen #topBar{display:none!important}
+body.lojaOpen #eyes,body.lojaOpen #eyeMenu,body.pintOpen #eyes,body.pintOpen #eyeMenu{display:none!important}
+@keyframes eyeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+/* t440: indicador sem som (embaixo do relógio, não toca) */
+#muteInd{pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#fff;text-shadow:0 0 2px #000,0 1px 3px rgba(0,0,0,.9);margin-top:2px;text-align:right}
+#muteInd[hidden]{display:none!important}
+body.eyeRow #solaraHi,body.eyeRow .solNote{top:var(--eyeB,60px)!important}
+/* t480: cartão da Solara 3D (mesmo visual do card das lojas da orla) */
+#solCard{position:absolute;left:50%;top:calc(var(--sat) + 64px);transform:translateX(-50%);pointer-events:auto;background:rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1.5px solid rgba(255,255,255,.92);border-radius:14px;padding:8px 12px;color:#fff;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.85);font-size:14px;z-index:6;max-width:min(92vw,420px)}
+#solCard[hidden]{display:none}
+#solCard .solMsg{margin-top:4px;font-size:13.5px;line-height:1.3}
+#solCard .stAsk{display:flex;gap:8px;justify-content:center;margin-top:6px}
+#solCard button{min-height:40px;min-width:118px;border-radius:12px;border:1.5px solid rgba(255,255,255,.92);font-weight:800;font-size:14px;color:#fff;background:rgba(255,255,255,.14);text-shadow:0 1px 3px rgba(0,0,0,.85)}
+#solCard button.hot{background:linear-gradient(90deg,rgba(255,127,168,.75),rgba(255,209,102,.7))}
+/* t489: moedas + energia + cartão da barbearia/quiz */
+#vida489Hud{position:absolute;right:calc(var(--sar,0px) + 10px);top:calc(var(--sat,0px) + 150px);display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;z-index:5}
+#vida489Hud .vc{background:rgba(0,0,0,.45);color:#ffd84d;font-weight:800;font-size:14px;padding:3px 9px;border-radius:12px;text-shadow:0 1px 2px #000}
+#vida489Hud .ve{width:92px;height:8px;background:rgba(0,0,0,.45);border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,.6)}
+#vida489Hud .ve i{display:block;height:100%;width:100%;background:#4dffa0}
+#vida489Card{position:absolute;left:50%;top:calc(var(--sat,0px) + 64px);transform:translateX(-50%);pointer-events:auto;background:rgba(20,24,28,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1.5px solid rgba(255,255,255,.92);border-radius:14px;padding:8px 12px;color:#fff;text-align:center;font-size:14px;z-index:7;max-width:min(94vw,520px)}
+#vida489Card[hidden]{display:none}
+#vida489Card .stAsk{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+#vida489Card button{border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:6px 10px;font-size:13px}
+#vida489Card button.hot{background:#ffd84d;color:#222}
+#vida489Card .vsub{opacity:.9;font-size:13px;margin-top:3px}
+
+/* t490: tunagem de jet ski no Píer dos Jets */
+#jetTuneBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sab,0px) + 150px);pointer-events:auto;border:2px solid rgba(255,255,255,.85);background:rgba(20,24,28,.72);color:#fff;border-radius:14px;padding:9px 16px;font-size:15px;font-weight:700;z-index:7}
+#jetTuneBtn[hidden],#jetTunePanel[hidden]{display:none}
+#jetTunePanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,460px);max-height:78vh;overflow:auto;pointer-events:auto;background:rgba(18,22,26,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1.5px solid rgba(255,255,255,.8);border-radius:16px;padding:10px 12px;color:#fff;z-index:30;font-size:13px}
+#jetTunePanel .jtHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:15px}
+#jetTunePanel .jtX{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:10px;width:34px;height:34px;font-size:16px}
+#jetTunePanel .jtT{opacity:.85;margin:6px 0 4px;font-weight:700}
+#jetTunePanel .jtOpts{display:flex;flex-wrap:wrap;gap:6px}
+#jetTunePanel .jtOpts button{border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:6px 9px;font-size:12px;display:flex;align-items:center;gap:5px}
+#jetTunePanel .jtOpts button.on{border-color:#ffd23f;background:rgba(255,210,63,.25)}
+#jetTunePanel .jtOpts i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #fff}
+#jetTunePanel .jtF{opacity:.8;margin-top:8px;font-size:12px}
+
+/* t513: 3 estágios visuais do botão vermelho de Freio (Drift / Freio / Ré) */
+#drvBrake[data-stage="tap"]{background:rgba(41,180,255,.42)!important;border-color:#5ce1ff!important}
+#drvBrake[data-stage="brake"]{background:rgba(235,55,68,.55)!important;border-color:#ff6b78!important}
+#drvBrake[data-stage="rev"]{background:rgba(255,168,38,.58)!important;border-color:#ffd23f!important}
+/* t527: botão discreto 🎯 Zerar (recalibrar direção por inclinação) — só dirigindo no modo Inclinar */
+#drvTiltCal{position:absolute;left:calc(var(--sal) + 60px);bottom:calc(var(--edgeB, calc(var(--sab) + 60px)) + 100px);width:46px;height:42px;border-radius:14px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;line-height:1;z-index:9;opacity:.82;pointer-events:auto;touch-action:manipulation}
+#drvTiltCal small{font-size:8px;font-weight:800;margin-top:1px;letter-spacing:.03em}
+#drvTiltCal[hidden]{display:none!important}
+body.clean #drvTiltCal,body.pintOpen #drvTiltCal,body.pintBusy #drvTiltCal{display:none!important}
+#drvTiltMsg{position:absolute;left:calc(var(--sal) + 60px);bottom:calc(var(--edgeB, 60px) + 148px);padding:4px 10px;border-radius:10px;background:rgba(8,14,24,.62);color:#dffcff;font-size:11px;font-weight:800;letter-spacing:.03em;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s;z-index:9;text-shadow:0 1px 3px #000}
+#drvTiltMsg.on{opacity:1}
+
+/* t531: celular deitado — player do Suno à esquerda da coluna de botões da direita (⏸, moedas) */
+@media (orientation: landscape) and (max-height: 500px) { body.touch #sunoRadio{right:calc(var(--sar,0px) + 128px);bottom:auto;top:calc(var(--sat,0px) + 82px);} }
 
 /* t556: no carro (toque) o N Neutro fica diretamente abaixo do R Ré, alinhado na mesma coluna; a coluna da direita sobe para abrir espaço acima da barra de gestos */
 body.driving.touch .drvRight{bottom:calc(var(--edgeB) + 50px)!important}
