@@ -20,6 +20,7 @@ function makeEl(tag, cls, text) {
   return el;
 }
 
+const V559_OWN_KEYS = new Set(['KeyF', 'KeyK', 'KeyV', 'KeyR', 'KeyH', 'KeyJ', 'KeyL']); // ACDM-80
 const STORE_KEY = 'voadores559_v1';
 const SHOW_INV = 11, HIDE_INV = 16;
 
@@ -532,6 +533,7 @@ export class Voadores559 {
         '#v559Sel .vCard .vSub{font:500 10.5px system-ui,sans-serif;color:#94a3b8}',
         '#v559Sel .vCard button{padding:5px 9px;border-radius:8px;border:none;background:#00e5ff;color:#08101c;font:800 11.5px system-ui,sans-serif;cursor:pointer;flex-shrink:0}',
         'body.v559-flying #adCard,body.v559-flying #fm529Toast{display:none!important}',
+        'body.v559-flying #fs544,body.v559-flying #fs544Tip{display:none!important}', // ACDM-80: "Tela inteira" não pode cobrir o analógico esquerdo no celular em pé
         '@media(max-width:460px){#v559Invite{width:236px}#v559Hud{font-size:10.5px;gap:5px;padding:3px 7px}}',
       ].join('');
       document.head.appendChild(st);
@@ -623,6 +625,29 @@ export class Voadores559 {
   closeSelector() {
     this.selOpen = false;
     this.selEl.hidden = true;
+    this._resumeIfStuck(); // ACDM-80: fechar o seletor nunca deixa o jogo pausado
+  }
+
+  // ACDM-80: fecha o celular do jogo do jeito certo (também despausa o jogo)
+  _closePhoneProperly() {
+    const G = this.G;
+    if (!G) return;
+    if (G.ui && typeof G.ui.closePhone === 'function') { G.ui.closePhone(); return; }
+    const ph = document.getElementById('phone');
+    if (ph) ph.hidden = true;
+    G.phoneOpen = false;
+    G.paused = false;
+  }
+
+  // ACDM-80: se o jogo ficou pausado sem nenhum menu aberto (celular, mapa, foto, pausa, garagem...), volta a rodar
+  _resumeIfStuck() {
+    const G = this.G;
+    if (!G || !G.paused) return;
+    if (G.phoneOpen || G.pauseOpen || G.garageOpen || G.giftOpen || G.raceMenu || G.rotaOpen || G.homeIntro) return;
+    const shown = (id) => { const el = document.getElementById(id); return !!el && !el.hidden; };
+    if (shown('phone') || shown('bigmap') || shown('photo') || shown('recPanel') || shown('pauseMenu') || shown('pause')) return;
+    if (this.selOpen) return;
+    G.paused = false;
   }
 
   _patchPhone() {
@@ -641,9 +666,7 @@ export class Voadores559 {
         const ic = makeEl('span', 'ic', '🚀');
         btn.append(ic, document.createTextNode('Voadores 2088'));
         btn.addEventListener('click', () => {
-          const ph = document.getElementById('phone');
-          if (ph) ph.hidden = true;
-          if (self.G) self.G.phoneOpen = false;
+          self._closePhoneProperly();
           self.openSelector('cars');
         });
         apps.insertBefore(btn, apps.firstChild);
@@ -682,6 +705,23 @@ export class Voadores559 {
     };
     window.addEventListener('keydown', this._onKD);
     window.addEventListener('keyup', this._onKU);
+    // ACDM-80: com o carro voador ativo (ou o seletor aberto), as teclas F/K/V/R/H/J/L são só do voador.
+    // Captura antes do main.js para não abrir foto/pausa, teleportar ao Circuito Plasma, gravar vídeo,
+    // trocar rádio, buzinar, ligar jetpack nem soltar o flash da corrida de rua.
+    this._onKDCap = (e) => {
+      if (!this.G || !this.G.started) return;
+      if (!(this.active || this.selOpen)) return;
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+      const k = e.code;
+      if (!V559_OWN_KEYS.has(k)) return;
+      if (this.G.pauseOpen || this.G.phoneOpen) return;
+      e.stopImmediatePropagation();
+      if (k === 'Space' || k.startsWith('Arrow')) e.preventDefault();
+      if (e.repeat && k !== 'KeyR' && k !== 'KeyV' && k !== 'KeyJ' && k !== 'KeyL') return;
+      this._onKD(e);
+    };
+    window.addEventListener('keydown', this._onKDCap, true);
   }
 
   _hideInvite() {
@@ -757,7 +797,13 @@ export class Voadores559 {
     this.activeMesh.position.set(this.craft.x, this.craft.y, this.craft.z);
     this.activeMesh.rotation.set(0, this.craft.h, 0);
     this.stats.entered++;
-    if (G.ui && G.ui.toast) G.ui.toast('🚀 ' + c.name + ' pronto! Espaço sobe · W/S avança · A/D gira · 1/2/3 manobras · F sai', 2600);
+    this._resumeIfStuck(); // ACDM-80
+    if (G.ui && G.ui.toast) {
+      const touch = !!G.touch;
+      G.ui.toast(touch
+        ? '🚀 ' + c.name + ' pronto! Analógico direito para cima sobe · esquerdo para frente avança · ↩ Sair'
+        : '🚀 ' + c.name + ' pronto! Espaço ou R sobe · Ctrl ou V desce · W/S avança · A/D gira · H paira · 1/2/3 manobras · F ou E sai', 3200);
+    }
     return true;
   }
 
@@ -882,6 +928,7 @@ export class Voadores559 {
     H.vz = lerp(H.vz, targetVz, clamp(dt * damp, 0, 1));
 
     const upPressed = this.keys.up || !!(input && input.jump);
+    if (input && input.jump) input.jump = false; // ACDM-80: consome o Pular (senão o carro subia para sempre)
     const dnPressed = this.keys.down;
     const climbIn = hover ? 0 : clamp((upPressed ? 1 : 0) - (dnPressed ? 1 : 0) + (ds ? ds.ry : 0), -1, 1);
     const targetVy = climbIn >= 0 ? climbIn * 24 : climbIn * 22;
@@ -962,6 +1009,7 @@ export class Voadores559 {
   startRace(idx) {
     const def = this.races[clamp(idx | 0, 0, this.races.length - 1)];
     if (!def) return false;
+    this._resumeIfStuck(); // ACDM-80
     this._cleanupRace();
     if (!this.active) this.enterCar(this.carIdx, false);
     this._hideInvite();

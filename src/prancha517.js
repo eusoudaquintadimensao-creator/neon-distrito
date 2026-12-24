@@ -212,8 +212,15 @@ export class Prancha517 {
     return false;
   }
 
+  _voadorActive() { // ACDM-80: carro voador pilotando assume controle e câmera
+    const G = this.G;
+    const v = G && G.nov && G.nov.get && G.nov.get('voadores559');
+    return !!(v && v.active);
+  }
+
   canUse() {
     const G = this.G;
+    if (this._voadorActive()) return false;
     if (!G.started || G.paused || G.garageOpen || G.raceMenu || G.phoneOpen || G.rotaOpen || G.homeIntro) return false;
     if (G.player && G.player.vehicle) return false;
     if (G.talk && G.talk.cur) return false;
@@ -408,6 +415,7 @@ export class Prancha517 {
   }
 
   cam(camera, dt) {
+    if (this._voadorActive()) return false; // ACDM-80
     if (!this.on || this.G.camOverride) return false;
     const G = this.G, p = G.player;
     const D = 5.4 + Math.min(2.2, this.speed * 0.08);

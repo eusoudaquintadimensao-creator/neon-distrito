@@ -722,6 +722,7 @@ export class Bikes536 {
   drive(dt, mx, my, input) {
     const v = this.active;
     if (!v) return false;
+    { const vf = this.G && this.G.nov && this.G.nov.get && this.G.nov.get('voadores559'); if (vf && vf.active) return false; } // ACDM-80
     const step = clamp(safeNum(dt, 0.016), 0.001, 0.06);
     const isBike = v.kind === 'bike';
 
@@ -865,6 +866,7 @@ export class Bikes536 {
   cam(camera, dt) {
     const v = this.active;
     if (!v || !camera) return false;
+    { const vf = this.G && this.G.nov && this.G.nov.get && this.G.nov.get('voadores559'); if (vf && vf.active) return false; } // ACDM-80
     const step = clamp(safeNum(dt, 0.016), 0.001, 0.08);
     const yaw = safeNum(this.G && this.G.camYaw, v.h);
     const pitch = clamp(safeNum(this.G && this.G.camPitch, 0.2), -0.15, 0.7);
